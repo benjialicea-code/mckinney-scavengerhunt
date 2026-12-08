@@ -88,8 +88,8 @@ const store = {
 let CFG = store.get('mck_cfg', DEFAULT_CONFIG);
 if(!CFG||CFG.version!==DEFAULT_CONFIG.version){CFG=DEFAULT_CONFIG;store.set('mck_cfg',null)}
 let LANG = store.get('mck_lang','en');
-const T={en:{stops:'stops',min:'minutes',intro:'Walk to each spot, check in with GPS, then answer the challenge.',loc:'Allow location access when asked. Keep your screen on.',team:'Team name',tnote:'Team number (ask the host, or leave blank for random)',start:'Start the Hunt',host:'Host setup',pts:'pts',of:'of',go:'Go to Stop',see:'See Results',stop:'STOP',clue:'Clue',gps:'📍 Check in with GPS',back:'Back',finding:'Finding you…',here:"You're here!",ft:'ft away',keep:'Keep walking and try again.',about:'About',nogps:"GPS isn't working — check in manually",manual:'Manual check-in.',checked:'Checked in!',done:'Stop complete!',points:'points',cont:'Continue',trivia:'Trivia',ans:'Your answer',submit:'Submit',nq:'Not quite — try again!',nope:'Nope — pick another.',photo:'Photo challenge',take:'📷 Take / choose photo',bonus:'time bonus',show:'Show this screen to the host.',copy:'Copy results',copied:'Copied.',again:'Start over'},
-es:{stops:'paradas',min:'minutos',intro:'Camina a cada lugar, regístrate con el GPS y resuelve el reto.',loc:'Permite el acceso a tu ubicación cuando te lo pida. Mantén la pantalla encendida.',team:'Nombre del equipo',tnote:'Número de equipo (pregunta al anfitrión, o déjalo vacío para uno al azar)',start:'Empezar la búsqueda',host:'Configuración del anfitrión',pts:'pts',of:'de',go:'Ir a la parada',see:'Ver resultados',stop:'PARADA',clue:'Pista',gps:'📍 Registrarme con GPS',back:'Atrás',finding:'Buscando tu ubicación…',here:'¡Ya llegaste!',ft:'pies de distancia',keep:'Sigue caminando e inténtalo otra vez.',about:'A unos',nogps:'El GPS no funciona — registrarme manualmente',manual:'Registro manual.',checked:'¡Registrado!',done:'¡Parada completa!',points:'puntos',cont:'Continuar',trivia:'Pregunta',ans:'Tu respuesta',submit:'Enviar',nq:'Casi — ¡inténtalo otra vez!',nope:'No — elige otra.',photo:'Reto de foto',take:'📷 Tomar / elegir foto',bonus:'bono de tiempo',show:'Muestra esta pantalla al anfitrión.',copy:'Copiar resultados',copied:'Copiado.',again:'Empezar de nuevo'}};
+const T={en:{stops:'stops',min:'minutes',intro:'Walk to each spot, check in with GPS, then answer the challenge.',loc:'Allow location access when asked. Keep your screen on.',team:'Team name',tnote:'Team number (ask the host, or leave blank for random)',start:'Start the Hunt',host:'Host setup',pts:'pts',of:'of',go:'Go to Stop',see:'See Results',stop:'STOP',clue:'Clue',gps:'📍 Check in with GPS',back:'Back',finding:'Finding you…',here:"You're here!",ft:'ft away',keep:'Keep walking and try again.',about:'About',nogps:"GPS isn't working — check in manually",manual:'Manual check-in.',checked:'Checked in!',done:'Stop complete!',points:'points',cont:'Continue',trivia:'Trivia',ans:'Your answer',submit:'Submit',nq:'Not quite — try again!',nope:'Nope — pick another.',photo:'Photo challenge',take:'📷 Take / choose photo',bonus:'time bonus',show:'Show this screen to the host.',copy:'Copy results',copied:'Copied.',again:'Start over',fin:'Finish & submit',sure:'Tap again to confirm. This cannot be undone.'},
+es:{stops:'paradas',min:'minutos',intro:'Camina a cada lugar, regístrate con el GPS y resuelve el reto.',loc:'Permite el acceso a tu ubicación cuando te lo pida. Mantén la pantalla encendida.',team:'Nombre del equipo',tnote:'Número de equipo (pregunta al anfitrión, o déjalo vacío para uno al azar)',start:'Empezar la búsqueda',host:'Configuración del anfitrión',pts:'pts',of:'de',go:'Ir a la parada',see:'Ver resultados',stop:'PARADA',clue:'Pista',gps:'📍 Registrarme con GPS',back:'Atrás',finding:'Buscando tu ubicación…',here:'¡Ya llegaste!',ft:'pies de distancia',keep:'Sigue caminando e inténtalo otra vez.',about:'A unos',nogps:'El GPS no funciona — registrarme manualmente',manual:'Registro manual.',checked:'¡Registrado!',done:'¡Parada completa!',points:'puntos',cont:'Continuar',trivia:'Pregunta',ans:'Tu respuesta',submit:'Enviar',nq:'Casi — ¡inténtalo otra vez!',nope:'No — elige otra.',photo:'Reto de foto',take:'📷 Tomar / elegir foto',bonus:'bono de tiempo',show:'Muestra esta pantalla al anfitrión.',copy:'Copiar resultados',copied:'Copiado.',again:'Empezar de nuevo',fin:'Terminar y enviar',sure:'Toca otra vez para confirmar. No se puede deshacer.'}};
 const t=k=>T[LANG][k];
 const tr=(o,k)=>(LANG==='es'&&o[k+'_es'])||o[k];
 let CUR=()=>{};
@@ -142,8 +142,8 @@ function list(){CUR=list;
     <ul class="stoplist">${S.route.map((_,i)=>stopAt(i)).map((s,i)=>`<li class="${S.done[i]?'done':i===n?'next':''}">
       <span>${S.done[i]?'✅':i===n?'👉':'🔒'} ${i===n||S.done[i]?esc(tr(s,'name')):'#'+(i+1)}</span>
       <span class="pts">${S.done[i]?'+'+S.done[i].pts:''}</span></li>`).join('')}</ul>
-    ${n>=0?'<button id="open">'+t('go')+' '+(n+1)+'</button>':'<button id="fin">'+t('see')+'</button>'}`;
-  if(n>=0)$('#open').onclick=()=>stop(n); else $('#fin').onclick=finish;
+    ${n>=0?'<button id="open">'+t('go')+' '+(n+1)+'</button><button class="sec" id="early">'+t('fin')+'</button><div id="sure"></div>':'<button id="fin">'+t('see')+'</button>'}`;
+  if(n>=0){$('#open').onclick=()=>stop(n);let armed=false;$('#early').onclick=()=>{if(!armed){armed=true;$('#early').textContent=t('sure');return}finish()}} else $('#fin').onclick=finish;
 }
 
 function stop(i){CUR=()=>stop(i);
@@ -219,10 +219,9 @@ function results(){CUR=results;
     <p class="small">${LANG==='es'?'Trivia':'Trivia'} ✓ ${dn.filter(x=>x.parts.includes('trivia')).length} · ${LANG==='es'?'Fotos':'Photos'} ${dn.filter(x=>x.parts.includes('photo')).length} · GPS ${dn.filter(x=>x.parts.includes('gps')).length} · ${LANG==='es'?'Manual':'Manual'} ${dn.filter(x=>x.parts.includes('manual')).length} · ${LANG==='es'?'Errores':'Wrong'} ${S.wrong||0} · ${LANG==='es'?'Ruta':'Route'} ${S.num}</p>
     <p class="small">${t('show')}</p>
     <p class="small" style="word-break:break-all;user-select:all">${code}</p><button id="cp">${t('copy')}</button><div id="cm"></div></div>
-    ${Object.entries(S.thumbs||{}).map(([i,u])=>`<div class="card"><b>${esc(tr(stopAt(i),'name'))}</b><img class="thumb" src="${u}"></div>`).join('')}
-    <button class="sec" id="rs">${t('again')}</button>`;
+    ${Object.entries(S.thumbs||{}).map(([i,u])=>`<div class="card"><b>${esc(tr(stopAt(i),'name'))}</b><img class="thumb" src="${u}"></div>`).join('')}`;
+  let taps=0;document.querySelector('#app h2').onclick=()=>{if(++taps>=7)setup()};
   $('#cp').onclick=()=>{try{navigator.clipboard.writeText(summary+'\n\n'+code).then(()=>$('#cm').innerHTML='<div class="msg ok">'+t('copied')+'</div>',()=>$('#cm').innerHTML='<div class="msg info">'+esc(summary).replace(/\n/g,'<br>')+'</div>')}catch(e){$('#cm').innerHTML='<div class="msg info">'+esc(summary).replace(/\n/g,'<br>')+'</div>'}};
-  $('#rs').onclick=()=>{S=null;store.set('mck_state',null);home()};
 }
 
 function setup(){CUR=setup;
@@ -230,10 +229,11 @@ function setup(){CUR=setup;
    <p class="small">Tap a stop below while standing there to save its GPS. Or edit stops as JSON. Each stop needs name, lat, lng, clue, type (trivia/choice/photo) and question. Saved on this device only; to ship it to every player, put it in DEFAULT_CONFIG in the file.</p>
    <textarea id="js">${esc(JSON.stringify(CFG,null,2))}</textarea>
    <h2 style="font-size:17px">Capture GPS (stand at the stop)</h2><div id="caps"></div>
-   <button id="sv">Save</button><button class="sec" id="rst">Reset to default</button><button class="sec" id="bk">Back</button><div id="e"></div></div>`;
+   <button id="sv">Save</button><button class="sec" id="rst">Reset to default</button><button class="sec" id="bk">Back</button><button class="sec" id="wipe">Reset game on this phone (host)</button><div id="e"></div></div>`;
   $('#sv').onclick=()=>{try{const c=JSON.parse($('#js').value);if(!Array.isArray(c.stops))throw Error('stops missing');CFG=c;store.set('mck_cfg',c);$('#e').innerHTML='<div class="msg ok">Saved.</div>'}catch(e){$('#e').innerHTML='<div class="msg bad">'+esc(e.message)+'</div>'}};
   $('#rst').onclick=()=>{CFG=DEFAULT_CONFIG;store.set('mck_cfg',null);setup()};
   $('#bk').onclick=home;
+  let w=false;$('#wipe').onclick=()=>{if(!w){w=true;$('#wipe').textContent='Tap again: erase this phone\'s game';return}S=null;store.set('mck_state',null);home()};
   $('#caps').innerHTML=CFG.stops.map((st,i)=>`<button class="sec cap" data-i="${i}">📍 ${esc(st.name)} ${st.lat==null?'(not set)':'✔ set'}</button>`).join('');
   document.querySelectorAll('.cap').forEach(b=>b.onclick=()=>{
     b.textContent='Locating…';
