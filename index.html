@@ -33,10 +33,11 @@ textarea{min-height:240px;font:13px ui-monospace,monospace}
 .opt{background:#fff;color:var(--ink);border:2px solid var(--line);text-align:left}
 .small{font-size:14px;color:#6b5d4a}
 img.thumb{width:100%;border-radius:10px;margin-top:10px}
+#nav{margin-top:8px}#nav .row{display:flex;gap:8px}#nav button{margin:0;padding:8px 10px;font-size:14px;background:rgba(255,255,255,.95);color:#b3532e;flex:1}#nav button.armed{background:#7d2f1e;color:#fff}#nav .prog{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;font-weight:600}#nav .prog .b{flex:1;height:6px;background:rgba(255,255,255,.35);border-radius:4px;overflow:hidden}#nav .prog .b i{display:block;height:100%;background:#fff}
 </style>
 </head>
 <body>
-<header><h1>🎄 McKinney Christmas Hunt</h1><div style="display:flex;gap:10px;align-items:center"><div id="timer" hidden>60:00</div><button id="lang" style="width:auto;margin:0;padding:6px 12px;font-size:14px;background:#fff;color:#b3532e"></button></div></header>
+<header style="display:block;padding:8px 14px"><div style="display:flex;justify-content:space-between;align-items:center"><h1>🎄 McKinney Christmas Hunt</h1><div style="display:flex;gap:10px;align-items:center"><div id="timer" hidden>60:00</div><button id="lang" style="width:auto;margin:0;padding:6px 12px;font-size:14px;background:#fff;color:#b3532e"></button></div></div><div id="nav"></div></header>
 <main id="app"></main>
 
 <script>
@@ -90,8 +91,8 @@ const store = {
 let CFG = store.get('mck_cfg', DEFAULT_CONFIG);
 if(!CFG||CFG.version!==DEFAULT_CONFIG.version){CFG=DEFAULT_CONFIG;store.set('mck_cfg',null)}
 let LANG = store.get('mck_lang','en');
-const T={en:{stops:'stops',min:'minutes',intro:'Walk to each spot, check in with GPS, then answer the challenge.',loc:'Allow location access when asked. Keep your screen on.',team:'Team name',tnote:'Team number (ask the host, or leave blank for random)',start:'Start the Hunt',host:'Host setup',pts:'pts',of:'of',go:'Go to Stop',see:'See Results',stop:'STOP',clue:'Clue',gps:'📍 Check in with GPS',back:'Back',finding:'Finding you…',here:"You're here!",ft:'ft away',keep:'Keep walking and try again.',about:'About',nogps:"GPS isn't working — check in manually",manual:'Manual check-in.',checked:'Checked in!',done:'Stop complete!',points:'points',cont:'Continue',trivia:'Trivia',ans:'Your answer',submit:'Submit',nq:'Not quite — try again!',nope:'Nope — pick another.',photo:'Photo challenge',take:'📷 Take / choose photo',bonus:'time bonus',show:'Show this screen to the host.',copy:'Copy results',copied:'Copied.',again:'Start over',prac:'Practice mode: play without GPS (testing away from McKinney)',pracon:'🧪 Practice mode: GPS check-in is skipped',pcheck:'Practice check-in (no GPS)',map:'Map',mapt:'Map of the Square',mapn:'Circles show the general area of each stop, not the exact spot. Numbers match your stop order. Orange is your next stop.',you:'Blue dot = you (needs GPS)',hint:'Hint',nohint:'No more hints',dare:'Dare stops can be done anywhere on the Square.',hints:'Hints',fin:'Finish & submit',sure:'Tap again to confirm. This cannot be undone.'},
-es:{stops:'paradas',min:'minutos',intro:'Camina a cada lugar, regístrate con el GPS y resuelve el reto.',loc:'Permite el acceso a tu ubicación cuando te lo pida. Mantén la pantalla encendida.',team:'Nombre del equipo',tnote:'Número de equipo (pregunta al anfitrión, o déjalo vacío para uno al azar)',start:'Empezar la búsqueda',host:'Configuración del anfitrión',pts:'pts',of:'de',go:'Ir a la parada',see:'Ver resultados',stop:'PARADA',clue:'Pista',gps:'📍 Registrarme con GPS',back:'Atrás',finding:'Buscando tu ubicación…',here:'¡Ya llegaste!',ft:'pies de distancia',keep:'Sigue caminando e inténtalo otra vez.',about:'A unos',nogps:'El GPS no funciona — registrarme manualmente',manual:'Registro manual.',checked:'¡Registrado!',done:'¡Parada completa!',points:'puntos',cont:'Continuar',trivia:'Pregunta',ans:'Tu respuesta',submit:'Enviar',nq:'Casi — ¡inténtalo otra vez!',nope:'No — elige otra.',photo:'Reto de foto',take:'📷 Tomar / elegir foto',bonus:'bono de tiempo',show:'Muestra esta pantalla al anfitrión.',copy:'Copiar resultados',copied:'Copiado.',again:'Empezar de nuevo',prac:'Modo práctica: jugar sin GPS (para probar fuera de McKinney)',pracon:'🧪 Modo práctica: se omite el GPS',pcheck:'Registro de práctica (sin GPS)',map:'Mapa',mapt:'Mapa de la Plaza',mapn:'Los círculos muestran el área general de cada parada, no el lugar exacto. Los números siguen el orden de tus paradas. Naranja es tu siguiente parada.',you:'Punto azul = tú (necesita GPS)',hint:'Pista extra',nohint:'No hay más pistas',dare:'Los retos se pueden hacer en cualquier lugar de la Plaza.',hints:'Pistas',fin:'Terminar y enviar',sure:'Toca otra vez para confirmar. No se puede deshacer.'}};
+const T={en:{stops:'stops',min:'minutes',intro:'Walk to each spot, check in with GPS, then answer the challenge.',loc:'Allow location access when asked. Keep your screen on.',team:'Team name',tnote:'Team number (ask the host, or leave blank for random)',start:'Start the Hunt',host:'Host setup',pts:'pts',of:'of',go:'Go to Stop',see:'See Results',stop:'STOP',clue:'Clue',gps:'📍 Check in with GPS',back:'Back',finding:'Finding you…',here:"You're here!",ft:'ft away',keep:'Keep walking and try again.',about:'About',nogps:"GPS isn't working — check in manually",manual:'Manual check-in.',checked:'Checked in!',done:'Stop complete!',points:'points',cont:'Continue',trivia:'Trivia',ans:'Your answer',submit:'Submit',nq:'Not quite — try again!',nope:'Nope — pick another.',photo:'Photo challenge',take:'📷 Take / choose photo',bonus:'time bonus',show:'Show this screen to the host.',copy:'Copy results',copied:'Copied.',again:'Start over',route:'Route',sure2:'Tap again',prac:'Practice mode: play without GPS (testing away from McKinney)',pracon:'🧪 Practice mode: GPS check-in is skipped',pcheck:'Practice check-in (no GPS)',map:'Map',mapt:'Map of the Square',mapn:'Circles show the general area of each stop, not the exact spot. Numbers match your stop order. Orange is your next stop.',you:'Blue dot = you (needs GPS)',hint:'Hint',nohint:'No more hints',dare:'Dare stops can be done anywhere on the Square.',hints:'Hints',fin:'Finish & submit',sure:'Tap again to confirm. This cannot be undone.'},
+es:{stops:'paradas',min:'minutos',intro:'Camina a cada lugar, regístrate con el GPS y resuelve el reto.',loc:'Permite el acceso a tu ubicación cuando te lo pida. Mantén la pantalla encendida.',team:'Nombre del equipo',tnote:'Número de equipo (pregunta al anfitrión, o déjalo vacío para uno al azar)',start:'Empezar la búsqueda',host:'Configuración del anfitrión',pts:'pts',of:'de',go:'Ir a la parada',see:'Ver resultados',stop:'PARADA',clue:'Pista',gps:'📍 Registrarme con GPS',back:'Atrás',finding:'Buscando tu ubicación…',here:'¡Ya llegaste!',ft:'pies de distancia',keep:'Sigue caminando e inténtalo otra vez.',about:'A unos',nogps:'El GPS no funciona — registrarme manualmente',manual:'Registro manual.',checked:'¡Registrado!',done:'¡Parada completa!',points:'puntos',cont:'Continuar',trivia:'Pregunta',ans:'Tu respuesta',submit:'Enviar',nq:'Casi — ¡inténtalo otra vez!',nope:'No — elige otra.',photo:'Reto de foto',take:'📷 Tomar / elegir foto',bonus:'bono de tiempo',show:'Muestra esta pantalla al anfitrión.',copy:'Copiar resultados',copied:'Copiado.',again:'Empezar de nuevo',route:'Ruta',sure2:'Toca otra vez',prac:'Modo práctica: jugar sin GPS (para probar fuera de McKinney)',pracon:'🧪 Modo práctica: se omite el GPS',pcheck:'Registro de práctica (sin GPS)',map:'Mapa',mapt:'Mapa de la Plaza',mapn:'Los círculos muestran el área general de cada parada, no el lugar exacto. Los números siguen el orden de tus paradas. Naranja es tu siguiente parada.',you:'Punto azul = tú (necesita GPS)',hint:'Pista extra',nohint:'No hay más pistas',dare:'Los retos se pueden hacer en cualquier lugar de la Plaza.',hints:'Pistas',fin:'Terminar y enviar',sure:'Toca otra vez para confirmar. No se puede deshacer.'}};
 const t=k=>T[LANG][k];
 const tr=(o,k)=>(LANG==='es'&&o[k+'_es'])||o[k];
 let CUR=()=>{};
@@ -111,7 +112,17 @@ const nextIdx = () => CFG.stops.findIndex((_,i)=>!S.done[i]);
 const remaining = () => Math.max(0, S.start + CFG.minutes*60000 - Date.now());
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-function tick(){
+let NAVKEY='',ARMED=false,INMAP=false;
+function renderNav(){
+  const nv=$('#nav');if(!nv)return;
+  if(!S||S.finished){if(nv.innerHTML)nv.innerHTML='';NAVKEY='';return}
+  const d=Object.keys(S.done).length,key=[d,total(),LANG,ARMED,INMAP].join('|');if(key===NAVKEY)return;NAVKEY=key;
+  nv.innerHTML=`<div class="row"><button id="nmap">🗺️ ${t('map')}</button><button id="nfin" class="${ARMED?'armed':''}">${ARMED?t('sure2'):t('fin')}</button></div>
+   <div class="prog"><span>${d}/${CFG.stops.length}</span><div class="b"><i style="width:${d/CFG.stops.length*100}%"></i></div><span>${total()} ${t('pts')}</span></div>`;
+  $('#nmap').onclick=()=>{if(INMAP)return;const prev=CUR;INMAP=true;NAVKEY='';mapView(()=>{INMAP=false;NAVKEY='';prev()})};
+  $('#nfin').onclick=()=>{if(!ARMED){ARMED=true;NAVKEY='';renderNav();setTimeout(()=>{ARMED=false;NAVKEY=''},4000);return}ARMED=false;finish()};
+}
+function tick(){renderNav();
   const t=$('#timer');
   if(!S||S.finished){t.hidden=true;return}
   t.hidden=false;const r=remaining(),m=Math.floor(r/60000),s=Math.floor(r%60000/1000);
@@ -139,26 +150,23 @@ function home(){CUR=home;
 
 function list(){CUR=list;
   const n=nextIdx(), d=Object.keys(S.done).length;
-  app.innerHTML=`${S.practice?'<div class="msg info" style="margin:0 0 10px">'+t('pracon')+'</div>':''}<div class="card"><b>${esc(S.team)}</b> · <span class="pts">${total()} ${t('pts')}</span>
-    <div class="bar"><i style="width:${d/CFG.stops.length*100}%"></i></div>
-    <span class="small">${d} ${t('of')} ${CFG.stops.length} ${t('stops')}</span></div>
+  app.innerHTML=`${S.practice?'<div class="msg info" style="margin:0 0 10px">'+t('pracon')+'</div>':''}<div class="card" style="padding:10px 16px"><b>${esc(S.team)}</b> <span class="small">· ${t('route')} ${S.num}</span></div>
     <ul class="stoplist">${S.route.map((_,i)=>stopAt(i)).map((s,i)=>`<li class="${S.done[i]?'done':i===n?'next':''}">
       <span>${S.done[i]?'✅':i===n?'👉':'🔒'} ${i===n||S.done[i]?esc(tr(s,'name')):'#'+(i+1)}</span>
       <span class="pts">${S.done[i]?'+'+S.done[i].pts:''}</span></li>`).join('')}</ul>
-    ${n>=0?'<button id="open">'+t('go')+' '+(n+1)+'</button><button class="sec" id="mapb">🗺️ '+t('map')+'</button><button class="sec" id="early">'+t('fin')+'</button><div id="sure"></div>':'<button id="fin">'+t('see')+'</button>'}`;
-  if(n>=0){$('#mapb').onclick=()=>mapView(list);$('#open').onclick=()=>stop(n);let armed=false;$('#early').onclick=()=>{if(!armed){armed=true;$('#early').textContent=t('sure');return}finish()}} else $('#fin').onclick=finish;
+    ${n>=0?'<button id="open">'+t('go')+' '+(n+1)+'</button>':'<button id="fin">'+t('see')+'</button>'}`;
+  if(n>=0){$('#open').onclick=()=>stop(n)} else $('#fin').onclick=finish;
 }
 
-function stop(i){CUR=()=>stop(i);
+function stop(i){CUR=()=>stop(i);if(S.done[i])return list();
   const s=stopAt(i); let parts=[],pts=0,checked=false;
   app.innerHTML=`<div class="card"><small class="small">${t('stop')} ${i+1} ${t('of').toUpperCase()} ${CFG.stops.length}</small>
     <h2>${t('clue')}</h2><p>${esc(tr(s,'clue'))}</p>
     <button id="gps">${t('gps')}</button><div id="gpsmsg"></div>
-    ${s.hints&&s.lat!=null?'<div id="hintbox"></div><button class="sec" id="hint"></button>':''}<button class="sec" id="mapb">🗺️ ${t('map')}</button></div>
+    ${s.hints&&s.lat!=null?'<div id="hintbox"></div><button class="sec" id="hint"></button>':''}</div>
     <div class="card" id="chal" hidden></div>
     <button class="sec" id="back">${t('back')}</button>`;
   $('#back').onclick=list;
-  $('#mapb').onclick=()=>mapView(()=>stop(i));
   if($('#hint')){S.hl=S.hl||{};const HC=CFG.hintCosts||[10,25,50];
     const drawH=()=>{const lv=S.hl[i]||0,hs=tr(s,'hints')||[];$('#hintbox').innerHTML=hs.slice(0,lv).map((x,k)=>`<div class="msg info">💡 ${k+1}. ${esc(x)}</div>`).join('');
       const b=$('#hint');if(lv>=hs.length){b.textContent=t('nohint');b.disabled=true}else b.textContent='💡 '+t('hint')+' '+(lv+1)+' (-'+HC[lv]+' '+t('pts')+')'};
