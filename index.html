@@ -43,6 +43,7 @@ img.thumb{width:100%;border-radius:10px;margin-top:10px}
 /* ===================== HOST CONFIG — EDIT THIS ===================== */
 const DEFAULT_CONFIG = {
   version: 3,
+  testMode: true,         // TRUE = shows a Start over button for testing. Set to false for the real event.
   title: "Downtown McKinney Christmas Hunt", title_es: "Búsqueda de Navidad en el Centro de McKinney",
   minutes: 60,            // time limit
   radiusMeters: 30,       // how close players must be to check in (~100 ft; stops are ~200 ft apart)
@@ -220,6 +221,7 @@ function results(){CUR=results;
     <p class="small">${t('show')}</p>
     <p class="small" style="word-break:break-all;user-select:all">${code}</p><button id="cp">${t('copy')}</button><div id="cm"></div></div>
     ${Object.entries(S.thumbs||{}).map(([i,u])=>`<div class="card"><b>${esc(tr(stopAt(i),'name'))}</b><img class="thumb" src="${u}"></div>`).join('')}`;
+  if(DEFAULT_CONFIG.testMode){app.insertAdjacentHTML('beforeend',`<button class="sec" id="rs">${t('again')} (TEST)</button>`);$('#rs').onclick=()=>{S=null;store.set('mck_state',null);home()}}
   let taps=0;document.querySelector('#app h2').onclick=()=>{if(++taps>=7)setup()};
   $('#cp').onclick=()=>{try{navigator.clipboard.writeText(summary+'\n\n'+code).then(()=>$('#cm').innerHTML='<div class="msg ok">'+t('copied')+'</div>',()=>$('#cm').innerHTML='<div class="msg info">'+esc(summary).replace(/\n/g,'<br>')+'</div>')}catch(e){$('#cm').innerHTML='<div class="msg info">'+esc(summary).replace(/\n/g,'<br>')+'</div>'}};
 }
