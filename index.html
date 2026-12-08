@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Downtown McKinney Scavenger Hunt</title>
+<style>
+:root{--bg:#cfd6cb;--ink:#2e3a2f;--brick:#d4693f;--brick2:#b3532e;--card:#f7f5ee;--line:#bcc5b8;--ok:#2f7d4f;--warn:#b7791f}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--brick);color:#fff;padding:12px 16px;position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:17px;margin:0}
+#timer{font:700 22px ui-monospace,monospace}
+#timer.low{color:#ffd37a}
+main{max-width:560px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 8px;font-size:21px}
+button,.btn{display:block;width:100%;font:600 17px system-ui;padding:14px;border:0;border-radius:12px;background:var(--brick);color:#fff;margin-top:10px;cursor:pointer;text-align:center}
+button:active{background:var(--brick2)}
+button.sec{background:#fff;color:var(--brick);border:2px solid var(--brick)}
+button:disabled{opacity:.45}
+input[type=text],textarea{width:100%;font:17px system-ui;padding:12px;border:2px solid var(--line);border-radius:10px;background:#fff}
+textarea{min-height:240px;font:13px ui-monospace,monospace}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--ok)}
+.stoplist{list-style:none;padding:0;margin:0}
+.stoplist li{display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff}
+.stoplist li.done{background:#e8f4ec;border-color:#b9dcc6}
+.stoplist li.next{border:2px solid var(--brick)}
+.pts{font-weight:700;color:var(--ok)}
+.msg{padding:10px 12px;border-radius:10px;margin-top:10px;font-size:15px}
+.msg.ok{background:#e8f4ec;color:#1d5a37}.msg.bad{background:#fbe9e5;color:#8a2a18}.msg.info{background:#fdf3de;color:#7a5410}
+.opt{background:#fff;color:var(--ink);border:2px solid var(--line);text-align:left}
+.small{font-size:14px;color:#6b5d4a}
+img.thumb{width:100%;border-radius:10px;margin-top:10px}
+</style>
+</head>
+<body>
+<header><h1>🎄 McKinney Christmas Hunt</h1><div id="timer" hidden>30:00</div></header>
+<main id="app"></main>
+
+<script>
+/* ===================== HOST CONFIG — EDIT THIS ===================== */
+const DEFAULT_CONFIG = {
+  title: "Downtown McKinney Scavenger Hunt",
+  minutes: 30,            // time limit
+  radiusMeters: 75,       // how close players must be to check in
+  pointsCheckin: 50,      // GPS check-in
+  pointsAnswer: 100,      // correct trivia answer
+  pointsPhoto: 75,        // photo uploaded
+  pointsNoGps: 10,        // if GPS fails and they check in manually
+  timeBonusPerMinute: 5,  // bonus points per minute left, if all stops finished
+  // type: "trivia" (typed answer), "choice", or "photo". lat/lng null = not yet scouted (no GPS needed).
+  // Teams get the stops in a different order (see routeFor); the last stop (finale) is always last.
+  // answers ["TBD"] = fill in after scouting. Use Host setup to capture GPS at each spot.
+  stops: [
+    {id:"mural", name:"Mural Magic", lat:null, lng:null, clue:"Look for a wall that has been turned into a giant painting. Find one near the Square and get close.", type:"photo", question:"Whole team in front of the mural, everyone striking the same pose."},
+    {id:"datestone", name:"Carved in Stone", lat:null, lng:null, clue:"Old buildings like to brag about their age. Look up near the roofline of the buildings facing the Square.", type:"trivia", question:"What year is carved on the building? (TBD: pick building tonight)", answers:["TBD"]},
+    {id:"marker", name:"History Lesson", lat:null, lng:null, clue:"A metal sign tells the story of a place. Find an official historical marker.", type:"trivia", question:"Marker question (TBD tonight)", answers:["TBD"]},
+    {id:"window", name:"Window Wonderland", lat:null, lng:null, clue:"Shop windows are dressed for Christmas. Find the one you would want to have at home.", type:"photo", question:"Photo of your team reflected in a decorated shop window."},
+    {id:"signs", name:"Crossroads", lat:null, lng:null, clue:"Walk to a corner where two street signs meet, one street you may know.", type:"trivia", question:"Street sign question (TBD tonight)", answers:["TBD"]},
+    {id:"count", name:"Count It Up", lat:null, lng:null, clue:"Something here comes in numbers. Count carefully; every team gets the same answer.", type:"trivia", question:"How many ... ? (TBD tonight)", answers:["TBD"]},
+    {id:"visitor", name:"Welcome Center", lat:null, lng:null, clue:"Find where visitors get their maps and answers.", type:"trivia", question:"Visitor center question (TBD tonight)", answers:["TBD"]},
+    {id:"lights", name:"Deck the Square", lat:null, lng:null, clue:"Find the brightest Christmas decoration on the Square.", type:"photo", question:"Team photo with the lights or tree behind you."},
+    {id:"carol", name:"Carol Challenge", lat:null, lng:null, clue:"Time to be festive. Pick any open spot downtown.", type:"photo", question:"Photo of your team as a human Christmas tree or in a holiday pose."},
+    {id:"finale", name:"Treasure at the Courthouse", finale:true, lat:null, lng:null, clue:"Come back to where it all began: the old courthouse at the center. The treasure host is waiting.", type:"photo", question:"Team photo in front of the Collin County Courthouse. Then find the host!"}
+  ]
+};
+/* =================================================================== */
+
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const store = {
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+let CFG = store.get('mck_cfg', DEFAULT_CONFIG);
+let S = store.get('mck_state', null);  // {team,start,done:{idx:{pts,parts}},photos:{idx:dataURL}}
+const save = () => store.set('mck_state', S);
+// Route: team number n starts at stop n and goes around; finale always last.
+function routeFor(n){const f=CFG.stops.map((s,i)=>i).filter(i=>!CFG.stops[i].finale),fin=CFG.stops.map((s,i)=>i).filter(i=>CFG.stops[i].finale);
+  const k=(n-1)%f.length;return f.slice(k).concat(f.slice(0,k)).concat(fin)}
+const stopAt = i => CFG.stops[S.route[i]];
+const photos = {}; // in-memory full photos; thumbs kept small in state
+
+function dist(a,b,c,d){const R=6371000,t=x=>x*Math.PI/180,dl=t(c-a),dg=t(d-b);
+  const h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const norm = s => (s||'').toLowerCase().replace(/[^a-z0-9 ]/g,'').trim();
+const total = () => Object.values(S.done).reduce((a,b)=>a+b.pts,0);
+const nextIdx = () => CFG.stops.findIndex((_,i)=>!S.done[i]);
+const remaining = () => Math.max(0, S.start + CFG.minutes*60000 - Date.now());
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function tick(){
+  const t=$('#timer');
+  if(!S||S.finished){t.hidden=true;return}
+  t.hidden=false;const r=remaining(),m=Math.floor(r/60000),s=Math.floor(r%60000/1000);
+  t.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  t.className=r<5*60000?'low':'';
+  if(r===0&&!S.finished){finish()}
+}
+setInterval(tick,500);
+
+function home(){
+  if(S&&S.finished) return results();
+  if(S) return list();
+  app.innerHTML=`<div class="card"><h2>${esc(CFG.title)}</h2>
+   <p>${CFG.stops.length} stops. ${CFG.minutes} minutes. Walk to each spot, check in with GPS, then answer the challenge.</p>
+   <p class="small">Allow location access when asked. Keep your screen on.</p>
+   <input type="text" id="team" placeholder="Team name" maxlength="30"><p class="small" style="margin-bottom:4px">Team number (ask the host, or leave blank for random)</p><input type="text" id="tn" inputmode="numeric" placeholder="e.g. 3" maxlength="2">
+   <button id="go">Start the Hunt</button></div>
+   <p class="small" style="text-align:center"><a href="#" id="setup">Host setup</a></p>`;
+  $('#go').onclick=()=>{
+    const n=parseInt($('#tn').value)||(1+Math.floor(Math.random()*CFG.stops.length));S={team:$('#team').value.trim()||'Team',num:n,route:routeFor(n),start:Date.now(),done:{},thumbs:{}};save();tick();list();
+  };
+  $('#setup').onclick=e=>{e.preventDefault();setup()};
+}
+
+function list(){
+  const n=nextIdx(), d=Object.keys(S.done).length;
+  app.innerHTML=`<div class="card"><b>${esc(S.team)}</b> · <span class="pts">${total()} pts</span>
+    <div class="bar"><i style="width:${d/CFG.stops.length*100}%"></i></div>
+    <span class="small">${d} of ${CFG.stops.length} stops</span></div>
+    <ul class="stoplist">${S.route.map((_,i)=>stopAt(i)).map((s,i)=>`<li class="${S.done[i]?'done':i===n?'next':''}">
+      <span>${S.done[i]?'✅':i===n?'👉':'🔒'} ${i===n||S.done[i]?esc(s.name):'Stop '+(i+1)}</span>
+      <span class="pts">${S.done[i]?'+'+S.done[i].pts:''}</span></li>`).join('')}</ul>
+    ${n>=0?'<button id="open">Go to Stop '+(n+1)+'</button>':'<button id="fin">See Results</button>'}`;
+  if(n>=0)$('#open').onclick=()=>stop(n); else $('#fin').onclick=finish;
+}
+
+function stop(i){
+  const s=stopAt(i); let parts=[],pts=0,checked=false;
+  app.innerHTML=`<div class="card"><small class="small">STOP ${i+1} OF ${CFG.stops.length}</small>
+    <h2>Clue</h2><p>${esc(s.clue)}</p>
+    <button id="gps">📍 Check in with GPS</button><div id="gpsmsg"></div></div>
+    <div class="card" id="chal" hidden></div>
+    <button class="sec" id="back">Back</button>`;
+  $('#back').onclick=list;
+  const unlock=(p,label)=>{checked=true;pts+=p;parts.push(label);$('#gps').disabled=true;challenge()};
+  $('#gps').onclick=()=>{
+    const m=$('#gpsmsg');
+    if(s.lat==null){m.innerHTML='<div class="msg ok">Checked in!</div>';return unlock(CFG.pointsCheckin,'gps')}
+    m.innerHTML='<div class="msg info">Finding you…</div>';
+    if(!navigator.geolocation){return gpsFail('Location not available on this device.')}
+    navigator.geolocation.getCurrentPosition(p=>{
+      const d=dist(p.coords.latitude,p.coords.longitude,s.lat,s.lng);
+      if(d<=CFG.radiusMeters+Math.min(p.coords.accuracy||0,40)){
+        m.innerHTML=`<div class="msg ok">You're here! (${Math.round(d*3.28)} ft away)</div>`;unlock(CFG.pointsCheckin,'gps');
+      } else m.innerHTML=`<div class="msg bad">About ${Math.round(d*3.28)} ft away. Keep walking and try again.</div>`;
+    },err=>gpsFail('Could not get location ('+err.message+').'),{enableHighAccuracy:true,timeout:15000,maximumAge:5000});
+  };
+  function gpsFail(t){
+    $('#gpsmsg').innerHTML=`<div class="msg bad">${esc(t)}</div><button class="sec" id="manual">GPS isn't working — check in manually (${CFG.pointsNoGps} pts)</button>`;
+    $('#manual').onclick=()=>{$('#gpsmsg').innerHTML='<div class="msg info">Manual check-in.</div>';unlock(CFG.pointsNoGps,'manual')};
+  }
+  function challenge(){
+    const c=$('#chal');c.hidden=false;
+    const done=(p,label)=>{pts+=p;parts.push(label);S.done[i]={pts,parts};save();
+      c.innerHTML=`<div class="msg ok">Stop complete! +${pts} points</div><button id="nx">Continue</button>`;
+      $('#nx').onclick=()=>{nextIdx()<0?finish():list()};};
+    if(s.type==='trivia'){
+      c.innerHTML=`<h2>Trivia</h2><p>${esc(s.question)}</p><input type="text" id="ans" placeholder="Your answer"><button id="sub">Submit</button><div id="r"></div>`;
+      $('#sub').onclick=()=>{const a=norm($('#ans').value);
+        if((s.answers||[]).some(x=>norm(x)===a||(a.length>3&&a.includes(norm(x))))) done(CFG.pointsAnswer,'trivia');
+        else $('#r').innerHTML='<div class="msg bad">Not quite — try again!</div>';};
+    } else if(s.type==='choice'){
+      c.innerHTML=`<h2>Trivia</h2><p>${esc(s.question)}</p>${s.options.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}<div id="r"></div>`;
+      c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+        if(+b.dataset.k===s.correct) done(CFG.pointsAnswer,'trivia');
+        else{b.disabled=true;$('#r').innerHTML='<div class="msg bad">Nope — pick another.</div>'}});
+    } else {
+      c.innerHTML=`<h2>Photo challenge</h2><p>${esc(s.question)}</p>
+        <label class="btn">📷 Take / choose photo<input type="file" accept="image/*" capture="environment" id="ph" hidden></label><div id="r"></div>`;
+      $('#ph').onchange=e=>{const f=e.target.files[0];if(!f)return;
+        const r=new FileReader();r.onload=()=>{
+          const im=new Image();im.onload=()=>{const k=Math.min(1,480/im.width),cv=document.createElement('canvas');
+            cv.width=im.width*k;cv.height=im.height*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+            const u=cv.toDataURL('image/jpeg',.6);S.thumbs[i]=u;
+            $('#r').innerHTML=`<img class="thumb" src="${u}">`;done(CFG.pointsPhoto,'photo')};im.src=r.result};r.readAsDataURL(f)};
+    }
+  }
+}
+
+function finish(){
+  if(!S.finished){
+    S.finished=Date.now();
+    const all=nextIdx()<0;
+    S.bonus=all?Math.floor(remaining()/60000)*CFG.timeBonusPerMinute:0;
+    S.elapsed=Math.min(S.finished,S.start+CFG.minutes*60000)-S.start;save();
+  }
+  tick();results();
+}
+function results(){
+  const d=Object.keys(S.done).length,m=Math.floor(S.elapsed/60000),sec=Math.floor(S.elapsed%60000/1000);
+  const score=total()+(S.bonus||0);
+  const summary=`${CFG.title}\nTeam: ${S.team}\nScore: ${score}\nStops: ${d}/${CFG.stops.length}\nTime: ${m}m ${sec}s`;
+  app.innerHTML=`<div class="card"><h2>🏁 ${esc(S.team)}</h2>
+    <p style="font-size:40px;margin:6px 0"><b>${score}</b> pts</p>
+    <p>${d} of ${CFG.stops.length} stops · ${m}m ${sec}s${S.bonus?` · includes ${S.bonus} time bonus`:''}</p>
+    <p class="small">Show this screen to the host.</p>
+    <button id="cp">Copy results</button><div id="cm"></div></div>
+    ${Object.entries(S.thumbs||{}).map(([i,u])=>`<div class="card"><b>${esc(stopAt(i).name)}</b><img class="thumb" src="${u}"></div>`).join('')}
+    <button class="sec" id="rs">Start over</button>`;
+  $('#cp').onclick=()=>{try{navigator.clipboard.writeText(summary).then(()=>$('#cm').innerHTML='<div class="msg ok">Copied.</div>',()=>$('#cm').innerHTML='<div class="msg info">'+esc(summary).replace(/\n/g,'<br>')+'</div>')}catch(e){$('#cm').innerHTML='<div class="msg info">'+esc(summary).replace(/\n/g,'<br>')+'</div>'}};
+  $('#rs').onclick=()=>{S=null;store.set('mck_state',null);home()};
+}
+
+function setup(){
+  app.innerHTML=`<div class="card"><h2>Host setup</h2>
+   <p class="small">Tap a stop below while standing there to save its GPS. Or edit stops as JSON. Each stop needs name, lat, lng, clue, type (trivia/choice/photo) and question. Saved on this device only; to ship it to every player, put it in DEFAULT_CONFIG in the file.</p>
+   <textarea id="js">${esc(JSON.stringify(CFG,null,2))}</textarea>
+   <h2 style="font-size:17px">Capture GPS (stand at the stop)</h2><div id="caps"></div>
+   <button id="sv">Save</button><button class="sec" id="rst">Reset to default</button><button class="sec" id="bk">Back</button><div id="e"></div></div>`;
+  $('#sv').onclick=()=>{try{const c=JSON.parse($('#js').value);if(!Array.isArray(c.stops))throw Error('stops missing');CFG=c;store.set('mck_cfg',c);$('#e').innerHTML='<div class="msg ok">Saved.</div>'}catch(e){$('#e').innerHTML='<div class="msg bad">'+esc(e.message)+'</div>'}};
+  $('#rst').onclick=()=>{CFG=DEFAULT_CONFIG;store.set('mck_cfg',null);setup()};
+  $('#bk').onclick=home;
+  $('#caps').innerHTML=CFG.stops.map((st,i)=>`<button class="sec cap" data-i="${i}">📍 ${esc(st.name)} ${st.lat==null?'(not set)':'✔ set'}</button>`).join('');
+  document.querySelectorAll('.cap').forEach(b=>b.onclick=()=>{
+    b.textContent='Locating…';
+    navigator.geolocation.getCurrentPosition(p=>{const i=+b.dataset.i;CFG.stops[i].lat=+p.coords.latitude.toFixed(6);CFG.stops[i].lng=+p.coords.longitude.toFixed(6);store.set('mck_cfg',CFG);setup()},
+      e=>{b.textContent='GPS failed: '+e.message},{enableHighAccuracy:true,timeout:20000});});
+}
+home();tick();
+</script>
+</body>
+</html>
