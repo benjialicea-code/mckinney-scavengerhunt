@@ -127,7 +127,7 @@ function home(){CUR=home;
    <p class="small">${t('loc')}</p>
    <input type="text" id="team" placeholder="${t('team')}" maxlength="30"><p class="small" style="margin-bottom:4px">${t('tnote')}</p><input type="text" id="tn" inputmode="numeric" placeholder="e.g. 3" maxlength="2">
    <button id="go">${t('start')}</button></div>
-   <p class="small" style="text-align:center"><a href="#" id="setup">${t('host')}</a></p>`;
+   <p class="small" style="text-align:center"><a href="report.html">Host report / informe</a> · <a href="#" id="setup">${t('host')}</a></p>`;
   $('#go').onclick=()=>{
     const n=parseInt($('#tn').value)||(1+Math.floor(Math.random()*CFG.stops.length));S={team:$('#team').value.trim()||'Team',num:n,route:routeFor(n),start:Date.now(),done:{},thumbs:{}};save();tick();list();
   };
@@ -180,12 +180,12 @@ function stop(i){CUR=()=>stop(i);
       c.innerHTML=`<h2>${t('trivia')}</h2><p>${esc(tr(s,'question'))}</p><input type="text" id="ans" placeholder="${t('ans')}"><button id="sub">${t('submit')}</button><div id="r"></div>`;
       $('#sub').onclick=()=>{const a=norm($('#ans').value);
         if((s.answers||[]).some(x=>norm(x)===a||(a.length>3&&a.includes(norm(x))))) done(CFG.pointsAnswer,'trivia');
-        else $('#r').innerHTML='<div class="msg bad">'+t('nq')+'</div>';};
+        else{S.wrong=(S.wrong||0)+1;save();$('#r').innerHTML='<div class="msg bad">'+t('nq')+'</div>'}};
     } else if(s.type==='choice'){
       c.innerHTML=`<h2>${t('trivia')}</h2><p>${esc(tr(s,'question'))}</p>${s.options.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}<div id="r"></div>`;
       c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
         if(+b.dataset.k===s.correct) done(CFG.pointsAnswer,'trivia');
-        else{b.disabled=true;$('#r').innerHTML='<div class="msg bad">'+t('nope')+'</div>'}});
+        else{b.disabled=true;S.wrong=(S.wrong||0)+1;save();$('#r').innerHTML='<div class="msg bad">'+t('nope')+'</div>'}});
     } else {
       c.innerHTML=`<h2>${t('photo')}</h2><p>${esc(tr(s,'question'))}</p>
         <label class="btn">${t('take')}<input type="file" accept="image/*" capture="environment" id="ph" hidden></label><div id="r"></div>`;
@@ -212,14 +212,15 @@ function results(){CUR=results;
   const d=Object.keys(S.done).length,m=Math.floor(S.elapsed/60000),sec=Math.floor(S.elapsed%60000/1000);
   const score=total()+(S.bonus||0);
   const summary=`${CFG.title}\nTeam: ${S.team}\nScore: ${score}\nStops: ${d}/${CFG.stops.length}\nTime: ${m}m ${sec}s`;
+  const dn=Object.values(S.done),code='MCK1:'+btoa(unescape(encodeURIComponent(JSON.stringify({t:S.team,n:S.num,s:score,d:d,e:Math.round(S.elapsed/1000),tr:dn.filter(x=>x.parts.includes('trivia')).length,ph:dn.filter(x=>x.parts.includes('photo')).length,g:dn.filter(x=>x.parts.includes('gps')).length,m:dn.filter(x=>x.parts.includes('manual')).length,w:S.wrong||0,of:CFG.stops.length}))));
   app.innerHTML=`<div class="card"><h2>🏁 ${esc(S.team)}</h2>
     <p style="font-size:40px;margin:6px 0"><b>${score}</b> ${t('pts')}</p>
     <p>${d} ${t('of')} ${CFG.stops.length} ${t('stops')} · ${m}m ${sec}s${S.bonus?` · +${S.bonus} ${t('bonus')}`:''}</p>
     <p class="small">${t('show')}</p>
-    <button id="cp">${t('copy')}</button><div id="cm"></div></div>
+    <p class="small" style="word-break:break-all;user-select:all">${code}</p><button id="cp">${t('copy')}</button><div id="cm"></div></div>
     ${Object.entries(S.thumbs||{}).map(([i,u])=>`<div class="card"><b>${esc(tr(stopAt(i),'name'))}</b><img class="thumb" src="${u}"></div>`).join('')}
     <button class="sec" id="rs">${t('again')}</button>`;
-  $('#cp').onclick=()=>{try{navigator.clipboard.writeText(summary).then(()=>$('#cm').innerHTML='<div class="msg ok">'+t('copied')+'</div>',()=>$('#cm').innerHTML='<div class="msg info">'+esc(summary).replace(/\n/g,'<br>')+'</div>')}catch(e){$('#cm').innerHTML='<div class="msg info">'+esc(summary).replace(/\n/g,'<br>')+'</div>'}};
+  $('#cp').onclick=()=>{try{navigator.clipboard.writeText(summary+'\n\n'+code).then(()=>$('#cm').innerHTML='<div class="msg ok">'+t('copied')+'</div>',()=>$('#cm').innerHTML='<div class="msg info">'+esc(summary).replace(/\n/g,'<br>')+'</div>')}catch(e){$('#cm').innerHTML='<div class="msg info">'+esc(summary).replace(/\n/g,'<br>')+'</div>'}};
   $('#rs').onclick=()=>{S=null;store.set('mck_state',null);home()};
 }
 

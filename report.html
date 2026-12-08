@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hunt Report – Host</title>
+<style>
+:root{--bg:#cfd6cb;--ink:#2e3a2f;--t:#d4693f;--card:#f7f5ee;--line:#bcc5b8}
+*{box-sizing:border-box}body{margin:0;font:16px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--t);color:#fff;padding:12px 16px}header h1{margin:0;font-size:18px}
+main{max-width:900px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+textarea{width:100%;min-height:130px;font:12px ui-monospace,monospace;padding:8px;border:2px solid var(--line);border-radius:8px}
+button{font:600 16px system-ui;padding:12px 16px;border:0;border-radius:10px;background:var(--t);color:#fff;margin:6px 6px 0 0;cursor:pointer}
+button.sec{background:#fff;color:var(--t);border:2px solid var(--t)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#e5eae1}
+.win{background:#fff3d6;border:2px solid #e5b94a;border-radius:12px;padding:14px;text-align:center;font-size:22px;font-weight:700;margin-bottom:14px}
+.small{font-size:13px;color:#566355}.num{text-align:right;white-space:nowrap}.tag{display:inline-block;background:#e5eae1;border-radius:6px;padding:1px 6px;margin:1px;font-size:12px}
+.err{color:#9a2a18}
+@media print{header,textarea,button,.noprint{display:none}body{background:#fff}}
+</style></head><body>
+<header><h1>🎄 Christmas Hunt — Host Report</h1></header>
+<main>
+<div class="card noprint"><b>1. Paste each team's result code</b> <span class="small">(teams tap "Copy results" on their final screen and send/show you the text; one code per line, lines starting with MCK1: are read, the rest is ignored)</span>
+<textarea id="in" placeholder="MCK1:eyJ0Ijoi..."></textarea>
+<button id="go">Build leaderboard</button><button class="sec" id="clr">Clear</button><div id="msg" class="small"></div></div>
+<div id="out"></div>
+<div class="card"><b>How points work</b>
+<ul class="small" style="margin:6px 0 0 18px">
+<li><b>Team score</b> from the app: GPS check-in 50 + trivia 100 + photo 75 per stop, manual check-in 10, plus 5 per minute left if all stops are done.</li>
+<li><b>Completion bonus</b> +200 for finishing every stop.</li>
+<li><b>Speed bonus</b> among teams that finished every stop: 1st +150, 2nd +100, 3rd +50.</li>
+<li><b>Sharpshooter</b> +75 for the fewest wrong answers among finishers (ties share it).</li>
+<li><b>GPS Explorer</b> +50 for the most real GPS check-ins (ties share it).</li>
+<li><b>Photo Pro</b> +50 for the most photos taken (ties share it).</li></ul>
+<div class="noprint"><button class="sec" onclick="window.print()">Print report</button></div></div>
+</main>
+<script>
+const B={complete:200,speed:[150,100,50],sharp:75,gps:50,photo:50};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=s=>Math.floor(s/60)+'m '+String(s%60).padStart(2,'0')+'s';
+function parse(text){const out=[],bad=[];
+ (text.match(/MCK1:[A-Za-z0-9+\/=]+/g)||[]).forEach(c=>{try{out.push(JSON.parse(decodeURIComponent(escape(atob(c.slice(5))))))}catch(e){bad.push(c.slice(0,18)+'…')}});
+ return{out,bad}}
+function build(){
+ const {out,bad}=parse($('#in').value);try{localStorage.setItem('mck_report',$('#in').value)}catch(e){}
+ // de-duplicate same team name+number keeping best score
+ const m=new Map();out.forEach(r=>{const k=(r.t||'')+'|'+r.n;if(!m.has(k)||m.get(k).s<r.s)m.set(k,r)});
+ const T=[...m.values()].map(r=>({...r,aw:[],bonus:0,full:r.d>=r.of}));
+ const add=(r,pts,label)=>{r.bonus+=pts;r.aw.push(label+' +'+pts)};
+ T.forEach(r=>{if(r.full)add(r,B.complete,'Completion')});
+ const fin=T.filter(r=>r.full).sort((a,b)=>a.e-b.e);
+ fin.slice(0,3).forEach((r,i)=>add(r,B.speed[i],['🥇 Fastest','🥈 2nd fastest','🥉 3rd fastest'][i]));
+ if(fin.length){const w=Math.min(...fin.map(r=>r.w));fin.filter(r=>r.w===w).forEach(r=>add(r,B.sharp,'🎯 Sharpshooter ('+w+' wrong)'))}
+ const mg=Math.max(0,...T.map(r=>r.g));if(mg>0)T.filter(r=>r.g===mg).forEach(r=>add(r,B.gps,'📍 GPS Explorer'));
+ const mp=Math.max(0,...T.map(r=>r.ph));if(mp>0)T.filter(r=>r.ph===mp).forEach(r=>add(r,B.photo,'📷 Photo Pro'));
+ T.forEach(r=>r.total=r.s+r.bonus);
+ T.sort((a,b)=>b.total-a.total||a.e-b.e);
+ let h='';
+ if(T.length)h+=`<div class="win">🏆 Winner: ${esc(T[0].t)} — ${T[0].total} pts</div>`;
+ h+=`<div class="card"><table><tr><th>#</th><th>Team</th><th class="num">Stops</th><th class="num">Time</th><th class="num">App score</th><th class="num">Bonus</th><th class="num">TOTAL</th><th>Awards</th></tr>`+
+  T.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.t)}</b><div class="small">route ${r.n}</div></td><td class="num">${r.d}/${r.of}</td><td class="num">${fmt(r.e)}</td><td class="num">${r.s}</td><td class="num">+${r.bonus}</td><td class="num"><b>${r.total}</b></td><td>${r.aw.map(a=>'<span class="tag">'+esc(a)+'</span>').join('')||'—'}</td></tr>`).join('')+'</table>'+
+  (T.length?'':'<p class="small">No valid codes yet.</p>')+'</div>';
+ $('#out').innerHTML=h;
+ $('#msg').innerHTML=(T.length?T.length+' team(s) loaded. ':'')+(bad.length?'<span class="err">Could not read: '+bad.map(esc).join(', ')+'</span>':'');
+}
+$('#go').onclick=build;$('#clr').onclick=()=>{$('#in').value='';try{localStorage.removeItem('mck_report')}catch(e){};build()};
+try{$('#in').value=localStorage.getItem('mck_report')||''}catch(e){} if($('#in').value)build();
+</script></body></html>
