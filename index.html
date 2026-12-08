@@ -216,6 +216,7 @@ function results(){CUR=results;
   app.innerHTML=`<div class="card"><h2>🏁 ${esc(S.team)}</h2>
     <p style="font-size:40px;margin:6px 0"><b>${score}</b> ${t('pts')}</p>
     <p>${d} ${t('of')} ${CFG.stops.length} ${t('stops')} · ${m}m ${sec}s${S.bonus?` · +${S.bonus} ${t('bonus')}`:''}</p>
+    <p class="small">${LANG==='es'?'Trivia':'Trivia'} ✓ ${dn.filter(x=>x.parts.includes('trivia')).length} · ${LANG==='es'?'Fotos':'Photos'} ${dn.filter(x=>x.parts.includes('photo')).length} · GPS ${dn.filter(x=>x.parts.includes('gps')).length} · ${LANG==='es'?'Manual':'Manual'} ${dn.filter(x=>x.parts.includes('manual')).length} · ${LANG==='es'?'Errores':'Wrong'} ${S.wrong||0} · ${LANG==='es'?'Ruta':'Route'} ${S.num}</p>
     <p class="small">${t('show')}</p>
     <p class="small" style="word-break:break-all;user-select:all">${code}</p><button id="cp">${t('copy')}</button><div id="cm"></div></div>
     ${Object.entries(S.thumbs||{}).map(([i,u])=>`<div class="card"><b>${esc(tr(stopAt(i),'name'))}</b><img class="thumb" src="${u}"></div>`).join('')}
