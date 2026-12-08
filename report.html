@@ -44,6 +44,7 @@ function build(){
  const {out,bad}=parse($('#in').value);try{localStorage.setItem('mck_report',$('#in').value)}catch(e){}
  // de-duplicate same team name+number keeping best score
  const m=new Map();out.forEach(r=>{const k=(r.t||'')+'|'+r.n;if(!m.has(k)||m.get(k).s<r.s)m.set(k,r)});
+ const PR=[...m.values()].filter(r=>r.p);m.forEach((v,k)=>{if(v.p)m.delete(k)});
  const T=[...m.values()].map(r=>({...r,aw:[],bonus:0,full:r.d>=r.of}));
  const add=(r,pts,label)=>{r.bonus+=pts;r.aw.push(label+' +'+pts)};
  T.forEach(r=>{if(r.full)add(r,B.complete,'Completion')});
@@ -60,7 +61,7 @@ function build(){
   T.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.t)}</b><div class="small">route ${r.n}</div></td><td class="num">${r.d}/${r.of}</td><td class="num">${fmt(r.e)}</td><td class="num">${r.s}</td><td class="num">+${r.bonus}</td><td class="num"><b>${r.total}</b></td><td>${r.aw.map(a=>'<span class="tag">'+esc(a)+'</span>').join('')||'—'}</td></tr>`).join('')+'</table>'+
   (T.length?'':'<p class="small">No valid codes yet.</p>')+'</div>';
  $('#out').innerHTML=h;
- $('#msg').innerHTML=(T.length?T.length+' team(s) loaded. ':'')+(bad.length?'<span class="err">Could not read: '+bad.map(esc).join(', ')+'</span>':'');
+ $('#msg').innerHTML=(T.length?T.length+' team(s) loaded. ':'')+(PR.length?'<span class="small">Ignored '+PR.length+' practice result(s). </span>':'')+(bad.length?'<span class="err">Could not read: '+bad.map(esc).join(', ')+'</span>':'');
 }
 $('#go').onclick=build;$('#clr').onclick=()=>{$('#in').value='';try{localStorage.removeItem('mck_report')}catch(e){};build()};
 try{$('#in').value=localStorage.getItem('mck_report')||''}catch(e){} if($('#in').value)build();
