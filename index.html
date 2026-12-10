@@ -93,7 +93,8 @@ es:{stops:'paradas',min:'minutos',intro:'Camina a cada lugar, regístrate con el
 const t=k=>T[LANG][k];
 const tr=(o,k)=>(LANG==='es'&&o[k+'_es'])||o[k];
 let CUR=()=>{};
-let S = store.get('mck_state', null);  // {team,start,done:{idx:{pts,parts}},photos:{idx:dataURL}}
+let S = store.get('mck_state', null);
+if(S&&(S.cfgv!==DEFAULT_CONFIG.version||!Array.isArray(S.route)||S.route.some(i=>i>=CFG.stops.length))){S=null;store.set('mck_state',null)}  // {team,start,done:{idx:{pts,parts}},photos:{idx:dataURL}}
 const save = () => store.set('mck_state', S);
 // Route: team number n starts at stop n and goes around; finale always last.
 function routeFor(n){
@@ -154,7 +155,7 @@ function home(){CUR=home;
    <button id="go">${t('start')}</button></div>
    <p class="small" style="text-align:center"><a href="report.html">Host report / informe</a> · <a href="#" id="setup">${t('host')}</a></p>`;
   $('#go').onclick=()=>{
-    const n=parseInt($('#tn').value)||(1+Math.floor(Math.random()*CFG.stops.length));S={team:$('#team').value.trim()||'Team',num:n,route:routeFor(n),lastTs:Date.now(),splits:{},practice:!!($('#prac')&&$('#prac').checked),start:Date.now(),done:{},thumbs:{}};save();tick();list();
+    const n=parseInt($('#tn').value)||(1+Math.floor(Math.random()*CFG.stops.length));S={cfgv:DEFAULT_CONFIG.version,team:$('#team').value.trim()||'Team',num:n,route:routeFor(n),lastTs:Date.now(),splits:{},practice:!!($('#prac')&&$('#prac').checked),start:Date.now(),done:{},thumbs:{}};save();tick();list();
   };
   $('#setup').onclick=e=>{e.preventDefault();setup()};
 }
@@ -302,7 +303,8 @@ function setup(){CUR=setup;
 }
 const setLang=()=>{$('#lang').textContent=LANG==='es'?'English':'Español';document.documentElement.lang=LANG};
 $('#lang').onclick=()=>{LANG=LANG==='es'?'en':'es';store.set('mck_lang',LANG);setLang();CUR()};setLang();
-home();tick();
+try{home()}catch(e){S=null;store.set('mck_state',null);try{home()}catch(e2){app.innerHTML='<div class="card"><h2>Oops</h2><p>Something went wrong. Reload the page.</p></div>'}}
+tick();
 </script>
 </body>
 </html>
