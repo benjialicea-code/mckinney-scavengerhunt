@@ -43,8 +43,10 @@ img.thumb{width:100%;border-radius:10px;margin-top:10px}
 <script>
 /* ===================== HOST CONFIG — EDIT THIS ===================== */
 const DEFAULT_CONFIG = {
-  version: 7,
+  version: 8,
   hintCosts: [10,25,50],
+  showAnswers: true,      // TRUE = shows the answer under each question (testing only). Set false for the real event.
+  showFinish: true,       // FALSE = hides the Finish & submit button (planned for the real event).
   testMode: true,         // TRUE = shows a Start over button for testing. Set to false for the real event.
   title: "Downtown McKinney Christmas Hunt", title_es: "Búsqueda de Navidad en el Centro de McKinney",
   minutes: 40,            // time limit
@@ -114,19 +116,22 @@ const nextIdx = () => CFG.stops.findIndex((_,i)=>!S.done[i]);
 const remaining = () => Math.max(0, S.start + CFG.minutes*60000 - Date.now());
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
+const ansTag=s=>{if(!DEFAULT_CONFIG.showAnswers)return '';
+  const a=s.range?String((s.range[0]+s.range[1])/2)+' ('+s.range[0]+'-'+s.range[1]+' accepted)':s.options?tr(s,'options')[s.correct]:(s.answers&&s.answers.length)?s.answers[0]:'photo';
+  return `<p style="background:#fff3d6;border:1px dashed #e5b94a;border-radius:8px;padding:6px 8px;font-size:13px;margin:6px 0">🧪 TEST ANSWER: <b>${esc(a)}</b></p>`};
 let NAVKEY='',ARMED=false,INMAP=false,ARM2=null;
 function renderNav(){
   const nv=$('#nav');if(!nv)return;
   if(!S||S.finished){if(nv.innerHTML)nv.innerHTML='';NAVKEY='';return}
   const d=Object.keys(S.done).length,key=[d,total(),LANG,ARMED,INMAP,ARM2].join('|');if(key===NAVKEY)return;NAVKEY=key;
-  nv.innerHTML=`<div class="row"><button id="nmap">🗺️ ${t('map')}</button><button id="nfin" class="${ARMED?'armed':''}">${ARMED?t('sure2'):t('fin')}</button></div>
+  nv.innerHTML=`<div class="row"><button id="nmap">🗺️ ${t('map')}</button>${DEFAULT_CONFIG.showFinish===false?'':`<button id="nfin" class="${ARMED?'armed':''}">${ARMED?t('sure2'):t('fin')}</button>`}</div>
    ${DEFAULT_CONFIG.testMode?`<div class="row" style="margin-top:8px"><button id="ntim" class="${ARM2==='tim'?'armed':''}">${ARM2==='tim'?'Tap again':'⏱ Reset timer (TEST)'}</button><button id="nrst" class="${ARM2==='rst'?'armed':''}">${ARM2==='rst'?'Tap again':'↺ Restart game (TEST)'}</button></div>`:''}
    <div class="prog"><span>${d}/${CFG.stops.length}</span><div class="b"><i style="width:${d/CFG.stops.length*100}%"></i></div><span>${total()} ${t('pts')}</span></div>`;
   $('#nmap').onclick=()=>{if(INMAP)return;const prev=CUR;INMAP=true;NAVKEY='';mapView(()=>{INMAP=false;NAVKEY='';prev()})};
   const arm=k=>{ARM2=k;NAVKEY='';renderNav();setTimeout(()=>{if(ARM2===k){ARM2=null;NAVKEY=''}},4000)};
   if($('#ntim'))$('#ntim').onclick=()=>{if(ARM2!=='tim')return arm('tim');ARM2=null;S.start=Date.now();S.lastTs=Date.now();S.splits={};save();NAVKEY='';tick();CUR()};
   if($('#nrst'))$('#nrst').onclick=()=>{if(ARM2!=='rst')return arm('rst');ARM2=null;S=null;store.set('mck_state',null);NAVKEY='';tick();home()};
-  $('#nfin').onclick=()=>{if(!ARMED){ARMED=true;NAVKEY='';renderNav();setTimeout(()=>{ARMED=false;NAVKEY=''},4000);return}ARMED=false;finish()};
+  if($('#nfin'))$('#nfin').onclick=()=>{if(!ARMED){ARMED=true;NAVKEY='';renderNav();setTimeout(()=>{ARMED=false;NAVKEY=''},4000);return}ARMED=false;finish()};
 }
 function tick(){renderNav();
   const t=$('#timer');
@@ -204,17 +209,17 @@ function stop(i){CUR=()=>stop(i);if(S.done[i])return list();
       c.innerHTML=`<h2>🎉</h2><p>${esc(tr(s,'question'))}</p><button id="fc">${t('cont')}</button>`;
       $('#fc').onclick=()=>done(CFG.pointsAnswer,'trivia');
     } else if(s.type==='trivia'){
-      c.innerHTML=`<h2>${t('trivia')}</h2><p>${esc(tr(s,'question'))}</p><input type="text" id="ans" placeholder="${t('ans')}"><button id="sub">${t('submit')}</button><div id="r"></div>`;
+      c.innerHTML=`<h2>${t('trivia')}</h2><p>${esc(tr(s,'question'))}</p>${ansTag(s)}<input type="text" id="ans" placeholder="${t('ans')}"><button id="sub">${t('submit')}</button><div id="r"></div>`;
       $('#sub').onclick=()=>{const a=norm($('#ans').value);
         if(s.range?(parseInt(a)>=s.range[0]&&parseInt(a)<=s.range[1]):(s.answers||[])[0]==='TBD'?a.length>0:(s.answers||[]).some(x=>norm(x)===a||(a.length>3&&a.includes(norm(x))))) done(CFG.pointsAnswer,'trivia');
         else{S.wrong=(S.wrong||0)+1;save();$('#r').innerHTML='<div class="msg bad">'+t('nq')+'</div>'}};
     } else if(s.type==='choice'){
-      c.innerHTML=`<h2>${t('trivia')}</h2><p>${esc(tr(s,'question'))}</p>${tr(s,'options').map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}<div id="r"></div>`;
+      c.innerHTML=`<h2>${t('trivia')}</h2><p>${esc(tr(s,'question'))}</p>${ansTag(s)}${tr(s,'options').map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}<div id="r"></div>`;
       c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
         if(+b.dataset.k===s.correct) done(CFG.pointsAnswer,'trivia');
         else{b.disabled=true;S.wrong=(S.wrong||0)+1;save();$('#r').innerHTML='<div class="msg bad">'+t('nope')+'</div>'}});
     } else {
-      c.innerHTML=`<h2>${t('photo')}</h2><p>${esc(tr(s,'question'))}</p>
+      c.innerHTML=`<h2>${t('photo')}</h2><p>${esc(tr(s,'question'))}</p>${ansTag(s)}
         <label class="btn">${t('take')}<input type="file" accept="image/*" capture="environment" id="ph" hidden></label><div id="r"></div>`;
       $('#ph').onchange=e=>{const f=e.target.files[0];if(!f)return;
         const r=new FileReader();r.onload=()=>{
