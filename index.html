@@ -43,7 +43,7 @@ img.thumb{width:100%;border-radius:10px;margin-top:10px}
 <script>
 /* ===================== HOST CONFIG — EDIT THIS ===================== */
 const DEFAULT_CONFIG = {
-  version: 5,
+  version: 6,
   hintCosts: [10,25,50],
   testMode: true,         // TRUE = shows a Start over button for testing. Set to false for the real event.
   title: "Downtown McKinney Christmas Hunt", title_es: "Búsqueda de Navidad en el Centro de McKinney",
@@ -108,18 +108,23 @@ function dist(a,b,c,d){const R=6371000,t=x=>x*Math.PI/180,dl=t(c-a),dg=t(d-b);
   const h=Math.sin(dl/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 const norm = s => (s||'').toLowerCase().replace(/[^a-z0-9 ]/g,'').trim();
 const total = () => Math.max(0,Object.values(S.done).reduce((a,b)=>a+b.pts,0)-(S.hintPts||0));
+const fmtMs=ms=>ms==null?'':Math.floor(ms/60000)+'m '+String(Math.floor(ms%60000/1000)).padStart(2,'0')+'s';
 const nextIdx = () => CFG.stops.findIndex((_,i)=>!S.done[i]);
 const remaining = () => Math.max(0, S.start + CFG.minutes*60000 - Date.now());
 const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-let NAVKEY='',ARMED=false,INMAP=false;
+let NAVKEY='',ARMED=false,INMAP=false,ARM2=null;
 function renderNav(){
   const nv=$('#nav');if(!nv)return;
   if(!S||S.finished){if(nv.innerHTML)nv.innerHTML='';NAVKEY='';return}
-  const d=Object.keys(S.done).length,key=[d,total(),LANG,ARMED,INMAP].join('|');if(key===NAVKEY)return;NAVKEY=key;
+  const d=Object.keys(S.done).length,key=[d,total(),LANG,ARMED,INMAP,ARM2].join('|');if(key===NAVKEY)return;NAVKEY=key;
   nv.innerHTML=`<div class="row"><button id="nmap">🗺️ ${t('map')}</button><button id="nfin" class="${ARMED?'armed':''}">${ARMED?t('sure2'):t('fin')}</button></div>
+   ${DEFAULT_CONFIG.testMode?`<div class="row" style="margin-top:8px"><button id="ntim" class="${ARM2==='tim'?'armed':''}">${ARM2==='tim'?'Tap again':'⏱ Reset timer (TEST)'}</button><button id="nrst" class="${ARM2==='rst'?'armed':''}">${ARM2==='rst'?'Tap again':'↺ Restart game (TEST)'}</button></div>`:''}
    <div class="prog"><span>${d}/${CFG.stops.length}</span><div class="b"><i style="width:${d/CFG.stops.length*100}%"></i></div><span>${total()} ${t('pts')}</span></div>`;
   $('#nmap').onclick=()=>{if(INMAP)return;const prev=CUR;INMAP=true;NAVKEY='';mapView(()=>{INMAP=false;NAVKEY='';prev()})};
+  const arm=k=>{ARM2=k;NAVKEY='';renderNav();setTimeout(()=>{if(ARM2===k){ARM2=null;NAVKEY=''}},4000)};
+  if($('#ntim'))$('#ntim').onclick=()=>{if(ARM2!=='tim')return arm('tim');ARM2=null;S.start=Date.now();S.lastTs=Date.now();S.splits={};save();NAVKEY='';tick();CUR()};
+  if($('#nrst'))$('#nrst').onclick=()=>{if(ARM2!=='rst')return arm('rst');ARM2=null;S=null;store.set('mck_state',null);NAVKEY='';tick();home()};
   $('#nfin').onclick=()=>{if(!ARMED){ARMED=true;NAVKEY='';renderNav();setTimeout(()=>{ARMED=false;NAVKEY=''},4000);return}ARMED=false;finish()};
 }
 function tick(){renderNav();
@@ -143,7 +148,7 @@ function home(){CUR=home;
    <button id="go">${t('start')}</button></div>
    <p class="small" style="text-align:center"><a href="report.html">Host report / informe</a> · <a href="#" id="setup">${t('host')}</a></p>`;
   $('#go').onclick=()=>{
-    const n=parseInt($('#tn').value)||(1+Math.floor(Math.random()*CFG.stops.length));S={team:$('#team').value.trim()||'Team',num:n,route:routeFor(n),practice:!!($('#prac')&&$('#prac').checked),start:Date.now(),done:{},thumbs:{}};save();tick();list();
+    const n=parseInt($('#tn').value)||(1+Math.floor(Math.random()*CFG.stops.length));S={team:$('#team').value.trim()||'Team',num:n,route:routeFor(n),lastTs:Date.now(),splits:{},practice:!!($('#prac')&&$('#prac').checked),start:Date.now(),done:{},thumbs:{}};save();tick();list();
   };
   $('#setup').onclick=e=>{e.preventDefault();setup()};
 }
@@ -153,7 +158,7 @@ function list(){CUR=list;
   app.innerHTML=`${S.practice?'<div class="msg info" style="margin:0 0 10px">'+t('pracon')+'</div>':''}<div class="card" style="padding:10px 16px"><b>${esc(S.team)}</b> <span class="small">· ${t('route')} ${S.num}</span></div>
     <ul class="stoplist">${S.route.map((_,i)=>stopAt(i)).map((s,i)=>`<li class="${S.done[i]?'done':i===n?'next':''}">
       <span>${S.done[i]?'✅':i===n?'👉':'🔒'} ${i===n||S.done[i]?esc(tr(s,'name')):'#'+(i+1)}</span>
-      <span class="pts">${S.done[i]?'+'+S.done[i].pts:''}</span></li>`).join('')}</ul>
+      <span class="pts">${S.done[i]?'+'+S.done[i].pts+' · '+fmtMs((S.splits||{})[i]):''}</span></li>`).join('')}</ul>
     ${n>=0?'<button id="open">'+t('go')+' '+(n+1)+'</button>':'<button id="fin">'+t('see')+'</button>'}`;
   if(n>=0){$('#open').onclick=()=>stop(n)} else $('#fin').onclick=finish;
 }
@@ -180,8 +185,8 @@ function stop(i){CUR=()=>stop(i);if(S.done[i])return list();
     navigator.geolocation.getCurrentPosition(p=>{
       const d=dist(p.coords.latitude,p.coords.longitude,s.lat,s.lng);
       if(d<=CFG.radiusMeters+Math.min(p.coords.accuracy||0,15)){
-        m.innerHTML=`<div class="msg ok">${t('here')} (${Math.round(d*3.28)} ${t('ft')})</div>`;unlock(CFG.pointsCheckin,'gps');
-      } else m.innerHTML=`<div class="msg bad">${t('about')} ${Math.round(d*3.28)} ${t('ft')}. ${t('keep')}</div>`;
+        m.innerHTML=`<div class="msg ok">${t('here')} (${Math.round(d*3.28)} ${t('ft')}${DEFAULT_CONFIG.testMode?' ±'+Math.round((p.coords.accuracy||0)*3.28)+' ft GPS':''})</div>`;unlock(CFG.pointsCheckin,'gps');
+      } else m.innerHTML=`<div class="msg bad">${t('about')} ${Math.round(d*3.28)} ${t('ft')}${DEFAULT_CONFIG.testMode?' (±'+Math.round((p.coords.accuracy||0)*3.28)+' ft GPS)':''}. ${t('keep')}</div>`;
     },err=>gpsFail('Could not get location ('+err.message+').'),{enableHighAccuracy:true,timeout:15000,maximumAge:5000});
   };
   if(s.lat==null){$('#gps').style.display='none';unlock(0,'free')}
@@ -191,7 +196,7 @@ function stop(i){CUR=()=>stop(i);if(S.done[i])return list();
   }
   function challenge(){
     const c=$('#chal');c.hidden=false;
-    const done=(p,label)=>{pts+=p;parts.push(label);S.done[i]={pts,parts};save();
+    const done=(p,label)=>{pts+=p;parts.push(label);S.done[i]={pts,parts};S.splits=S.splits||{};S.splits[i]=Date.now()-(S.lastTs||S.start);S.lastTs=Date.now();save();
       c.innerHTML=`<div class="msg ok">${t('done')} +${pts} ${t('points')}</div><button id="nx">${t('cont')}</button>`;
       $('#nx').onclick=()=>{nextIdx()<0?finish():list()};};
     if(s.type==='checkin'){
@@ -240,6 +245,7 @@ function results(){CUR=results;
     <p class="small">${LANG==='es'?'Trivia':'Trivia'} ✓ ${dn.filter(x=>x.parts.includes('trivia')).length} · ${LANG==='es'?'Fotos':'Photos'} ${dn.filter(x=>x.parts.includes('photo')).length} · GPS ${dn.filter(x=>x.parts.includes('gps')).length} · ${LANG==='es'?'Manual':'Manual'} ${dn.filter(x=>x.parts.includes('manual')).length} · ${LANG==='es'?'Errores':'Wrong'} ${S.wrong||0} · ${t('hints')} ${Object.values(S.hl||{}).reduce((a,b)=>a+b,0)} (-${S.hintPts||0}) · ${LANG==='es'?'Ruta':'Route'} ${S.num}</p>
     <p class="small">${t('show')}</p>
     <p class="small" style="word-break:break-all;user-select:all">${code}</p><button id="cp">${t('copy')}</button><div id="cm"></div></div>
+    <div class="card"><b>⏱ ${LANG==='es'?'Tiempo por parada':'Time per stop'}</b><table style="width:100%;font-size:13px;margin-top:6px">${S.route.map((si,pos)=>S.done[pos]?`<tr><td>${pos+1}. ${esc(tr(CFG.stops[si],'name'))}</td><td style="text-align:right;white-space:nowrap">${fmtMs((S.splits||{})[pos])}</td></tr>`:'').join('')}</table></div>
     ${Object.entries(S.thumbs||{}).map(([i,u])=>`<div class="card"><b>${esc(tr(stopAt(i),'name'))}</b><img class="thumb" src="${u}"></div>`).join('')}`;
   if(DEFAULT_CONFIG.testMode){app.insertAdjacentHTML('beforeend',`<button class="sec" id="rs">${t('again')} (TEST)</button>`);$('#rs').onclick=()=>{S=null;store.set('mck_state',null);home()}}
   let taps=0;document.querySelector('#app h2').onclick=()=>{if(++taps>=7)setup()};
