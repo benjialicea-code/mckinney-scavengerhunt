@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canciones de Navidad / Latin Christmas Songs</title>
+<style>
+:root{--bg:#dcd9c4;--ink:#3b1a12;--red:#c0392f;--dred:#5e2016;--green:#2e7d2e;--lg:#8dc25a;--card:#fbfaf2;--line:#c6c3aa}
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.45 system-ui,sans-serif;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Ctext x='10' y='35' font-size='22' opacity='.16'%3E❄%3C/text%3E%3Ctext x='70' y='90' font-size='22' opacity='.16'%3E🎄%3C/text%3E%3C/svg%3E");color:var(--ink)}
+header{background:var(--green);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:6px solid transparent;border-image:repeating-linear-gradient(45deg,#c0392f 0 10px,#fff 10px 20px) 6;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0}
+#lang{background:#fff;color:var(--red);border:0;border-radius:10px;padding:8px 12px;font:600 15px system-ui}
+main{max-width:560px;margin:0 auto;padding:14px}
+main::before{content:"❄️ 🎄 ⭐ 🎁 🔔 🦌 ⭐ 🎄 ❄️";display:block;text-align:center;letter-spacing:5px;font-size:17px;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--red);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 8px;font-size:22px}
+button.b,.opt{display:block;width:100%;font:600 18px system-ui;padding:14px;border:0;border-radius:12px;background:var(--red);color:#fff;margin-top:10px;text-align:left}
+button.b{text-align:center}
+.opt{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.opt.ok{background:#e1f2d2;border-color:var(--green)}.opt.no{background:#fbe0db;border-color:var(--red)}
+input{width:100%;font:18px system-ui;padding:12px;border:2px solid var(--line);border-radius:10px}
+.bar{height:12px;background:var(--line);border-radius:7px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--green)}
+.tag{display:inline-block;border-radius:8px;padding:2px 9px;font-size:13px;font-weight:700;color:#fff;background:var(--green)}.tag.g{background:var(--red)}
+.small{font-size:14px;color:#6b4a40}.msg{padding:10px 12px;border-radius:10px;margin-top:10px;font-size:16px}
+#tm{font:700 26px ui-monospace,monospace;float:right}#tm.low{color:var(--red)}
+</style></head><body>
+<header><h1>🎄 Canciones Navideñas 🎶</h1><button id="lang"></button></header>
+<main id="app"></main>
+<script>
+const SEC=30; // seconds per question
+const Q=[
+{f:"🇵🇷",q:"Which Puerto Rican singer wrote and recorded 'Feliz Navidad' in 1970?",qe:"¿Qué cantante puertorriqueño escribió y grabó 'Feliz Navidad' en 1970?",o:["José Feliciano", "Luis Miguel", "Marc Anthony", "Ricky Martin"],oe:["José Feliciano", "Luis Miguel", "Marc Anthony", "Ricky Martin"],c:0,h1:"🎶 \"Feliz Navidad, próspero año y felicidad\"",h1e:"🎶 \"Feliz Navidad, próspero año y felicidad\"",h2:"Blind guitarist, born in Lares, Puerto Rico.",h2e:"Guitarrista ciego, nació en Lares, Puerto Rico.",n:"The song is sung in Spanish and English.",ne:"La canción se canta en español y en inglés."},
+{f:"🇻🇪",q:"Which song goes: 'Con mi burrito sabanero voy camino de Belén'?",qe:"¿Qué canción dice: 'Con mi burrito sabanero voy camino de Belén'?",o:["Mi burrito sabanero", "El burrito de Belén", "Campana sobre campana", "Ven a mi casa esta Navidad"],oe:["Mi burrito sabanero", "El burrito de Belén", "Campana sobre campana", "Ven a mi casa esta Navidad"],c:0,h1:"🫏🌾🎶 A little donkey from the plains",h1e:"🫏🌾🎶 Un burrito de la sabana",h2:"Its famous sound: 'tuki tuki tuki tuki tuki tuki tan'.",h2e:"Su sonido famoso: 'tuki tuki tuki tuki tuki tuki tan'.",n:"A Venezuelan favorite sung all over Latin America.",ne:"Un clásico venezolano que se canta en toda Latinoamérica."},
+{f:"🌎",q:"Which carol says 'Pero mira cómo beben los peces en el río'?",qe:"¿Qué villancico dice 'Pero mira cómo beben los peces en el río'?",o:["Los peces en el río", "Noche de paz", "A la nanita nana", "Burrito sabanero"],oe:["Los peces en el río", "Noche de paz", "A la nanita nana", "Burrito sabanero"],c:0,h1:"🐟🌊🎶 Fish are drinking",h1e:"🐟🌊🎶 Peces tomando agua",h2:"Mary is combing her hair by the river.",h2e:"María se peina junto al río.",n:"A traditional Spanish villancico that became a Latin American favorite.",ne:"Un villancico tradicional de origen español que es favorito en Latinoamérica."},
+{f:"🌎",q:"Which carol begins 'Campana sobre campana, y sobre campana una'?",qe:"¿Qué villancico empieza 'Campana sobre campana, y sobre campana una'?",o:["Campana sobre campana", "Cascabel", "Navidad, Navidad", "Rodolfo el reno"],oe:["Campana sobre campana", "Cascabel", "Navidad, Navidad", "Rodolfo el reno"],c:0,h1:"🔔🔔🎶 Bells on bells",h1e:"🔔🔔🎶 Campanas sobre campanas",h2:"It ends with 'asómate a la ventana, verás al Niño en la cuna'.",h2e:"Termina con 'asómate a la ventana, verás al Niño en la cuna'.",n:"A traditional Spanish carol sung in every Latin American home.",ne:"Un villancico tradicional español que se canta en todo hogar latinoamericano."},
+{f:"🌎",q:"Which carol begins 'Noche de paz, noche de amor'?",qe:"¿Qué villancico empieza 'Noche de paz, noche de amor'?",o:["Noche de paz", "Blanca Navidad", "Adeste Fideles", "Los Reyes Magos"],oe:["Noche de paz", "Blanca Navidad", "Adeste Fideles", "Los Reyes Magos"],c:0,h1:"⭐🌙🎶 Calm night",h1e:"⭐🌙🎶 Una noche tranquila",h2:"In English, 'Silent Night'.",h2e:"En inglés, 'Silent Night'.",n:"Written in Austria in 1818 and sung in Spanish across Latin America.",ne:" Escrita en Austria en 1818 y cantada en español en toda Latinoamérica."},
+{f:"🇲🇽",q:"What song do posada groups sing at the door, asking 'En el nombre del cielo, os pido posada'?",qe:"¿Qué canto entonan los grupos de las posadas en la puerta: 'En el nombre del cielo, os pido posada'?",o:["Pidiendo posada", "La Llorona", "Las mañanitas", "Cielito lindo"],oe:["Pidiendo posada", "La Llorona", "Las mañanitas", "Cielito lindo"],c:0,h1:"🚪🎶 Knock, knock: asking for a bed",h1e:"🚪🎶 Toc, toc: pidiendo alojamiento",h2:"The group inside answers 'Aquí no es mesón'.",h2e:"Los de adentro contestan 'Aquí no es mesón'.",n:"Mexico's posadas traditions use a back-and-forth song.",ne:"Las posadas mexicanas usan un canto de pregunta y respuesta."},
+{f:"🌎",q:"Which classic song has Spanish words that start 'Navidad, Navidad, hoy es Navidad'?",qe:"¿Qué canción clásica tiene una letra en español que empieza 'Navidad, Navidad, hoy es Navidad'?",o:["Jingle Bells", "Silent Night", "Deck the Halls", "Joy to the World"],oe:["Jingle Bells", "Silent Night", "Deck the Halls", "Joy to the World"],c:0,h1:"🛷🔔🎶 A sleigh ride tune",h1e:"🛷🔔🎶 Una melodía de trineo",h2:"Kids sing it at school across Latin America.",h2e:"Los niños la cantan en la escuela en toda Latinoamérica.",n:"Same tune, different words.",ne:"La misma melodía, con otra letra."},
+{f:"🌎",q:"Which carol has the sound 'rapatapatán' or 'pa-rum-pum-pum' and a boy with a drum, known in Spanish as 'El tamborilero'?",qe:"¿Qué villancico tiene el sonido 'rapatapatán' y un niño con un tambor, conocido en español como 'El tamborilero'?",o:["The Little Drummer Boy", "Frosty the Snowman", "Winter Wonderland", "The First Noel"],oe:["El niño del tambor", "Frosty el muñeco de nieve", "Winter Wonderland", "El primer Noel"],c:0,h1:"🥁👦🎶 Rum pum pum pum",h1e:"🥁👦🎶 Rum pum pum pum",h2:"The boy plays his drum for baby Jesus.",h2e:"El niño toca su tambor para el niño Jesús.",n:"One of the most recorded carols in Spanish.",ne:"Uno de los villancicos más grabados en español."},
+{f:"🌎",q:"Who is 'Rodolfo' in the Spanish Christmas song 'Rodolfo el reno'?",qe:"¿Quién es 'Rodolfo' en la canción navideña 'Rodolfo el reno'?",o:["Rudolph, the red-nosed reindeer", "Santa's elf", "A shepherd", "A king"],oe:["Rudolph, el reno de nariz roja", "El elfo de Santa", "Un pastor", "Un rey"],c:0,h1:"🦌🔴👃 Nose lights up",h1e:"🦌🔴👃 Su nariz se enciende",h2:"Santa's lead reindeer.",h2e:"El reno que guía el trineo de Santa.",n:"Rudolph is known as 'Rodolfo' in Spanish.",ne:"En español a Rudolph se le llama 'Rodolfo'."},
+{f:"🌎",q:"Which Spanish-language lullaby carol repeats 'A la nanita nana, nanita ella, nanita ella'?",qe:"¿Qué villancico-arrullo repite 'A la nanita nana, nanita ella, nanita ella'?",o:["A la nanita nana", "Burrito sabanero", "Feliz Navidad", "Rin rin"],oe:["A la nanita nana", "Burrito sabanero", "Feliz Navidad", "Rin rin"],c:0,h1:"😴👶🎶 Sleep, little one",h1e:"😴👶🎶 Duerme, pequeñito",h2:"Sung to baby Jesus in the cradle.",h2e:"Se canta al Niño Jesús en la cuna.",n:"A gentle lullaby sung by Latin families at Christmas.",ne:"Un arrullo suave que cantan las familias latinas en Navidad."}
+];
+const TX={en:{title:'Latin Christmas Songs',intro:'10 questions about famous Christmas songs of Latin America. Each has lyric cues. 30 seconds per song. Faster = more points!',name:'Your name',start:'🎅 Start',next:'Next ➜',fin:'See my score',bib:'Bible',goofy:'Goofy',q:'Question',right:'✅ Correct!',wrong:'❌ Not quite. Answer:',time:"⏰ Time's up! Answer:",pts:'pts',score:'Your score',send:'📤 Send to host',copy:'Copy result',copied:'Copied.',again:'Play again',correct:'correct',lang:'Español'},
+es:{title:'Canciones de Navidad',intro:'10 preguntas sobre famosas canciones navideñas de Latinoamérica. Cada una trae pistas de la letra. 30 segundos por canción. ¡Más rápido = más puntos!',name:'Tu nombre',start:'🎅 Empezar',next:'Siguiente ➜',fin:'Ver mi puntaje',bib:'Biblia',goofy:'Chistosa',q:'Pregunta',right:'✅ ¡Correcto!',wrong:'❌ Casi. Respuesta:',time:'⏰ ¡Se acabó el tiempo! Respuesta:',pts:'pts',score:'Tu puntaje',send:'📤 Enviar al anfitrión',copy:'Copiar resultado',copied:'Copiado.',again:'Jugar otra vez',correct:'correctas',lang:'English'}};
+let LANG=localStorage.getItem('sng1_lang')||((navigator.language||'').startsWith('es')?'es':'en');
+const t=k=>TX[LANG][k],$=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let P=null,timer=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function setLang(){$('#lang').textContent=t('lang');document.documentElement.lang=LANG}
+$('#lang').onclick=()=>{LANG=LANG==='en'?'es':'en';localStorage.setItem('sng1_lang',LANG);setLang();P&&P.cur!=null&&!P.done?show():P&&P.done?results():home()};
+function home(){clearInterval(timer);P=null;app.innerHTML=`<div class="card"><h2>${t('title')}</h2><p>${t('intro')}</p><input id="nm" maxlength="24" placeholder="${t('name')}"><button class="b" id="go">${t('start')}</button></div>`;
+ $('#go').onclick=()=>{P={name:$('#nm').value.trim()||'Player',cur:0,score:0,right:0,ms:0,ans:[],ord:Q.map(()=>shuffle([0,1,2,3]))};show()}}
+function show(){clearInterval(timer);const i=P.cur,q=Q[i],ord=P.ord[i];let left=SEC,locked=false;
+ const key=LANG==='es'?'oe':'o';
+ app.innerHTML=`<div class="card"><span id="tm">${SEC}</span><span class="tag">${q.f}</span> <span class="small">${t('q')} ${i+1}/${Q.length} · ${P.score} ${t('pts')}</span>
+ <div class="bar"><i style="width:${i/Q.length*100}%"></i></div><h2>${esc(LANG==='es'?q.qe:q.q)}</h2><div id="cue" class="msg" style="background:#fdf3de;margin:0 0 6px"><b>🔎 ${LANG==='es'?'Pista':'Cue'}:</b> ${esc(LANG==='es'?q.h1e:q.h1)}</div>
+ ${ord.map(k=>`<button class="opt" data-k="${k}">${esc(q[key][k])}</button>`).join('')}<div id="fb"></div></div>`;
+ const t0=Date.now();
+ const end=(pick)=>{if(locked)return;locked=true;clearInterval(timer);const used=Date.now()-t0;P.ms+=Math.min(used,SEC*1000);
+  const ok=pick===q.c;let gain=0;if(ok){gain=100+Math.round(50*Math.max(0,SEC-used/1000)/SEC);P.score+=gain;P.right++}
+  P.ans.push(ok?1:0);
+  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const k=+b.dataset.k;if(k===q.c)b.classList.add('ok');else if(k===pick)b.classList.add('no')});
+  $('#fb').innerHTML=`<div class="msg ${ok?'':'info'}" style="background:${ok?'#e1f2d2':'#fdf3de'}">${ok?t('right')+' +'+gain:(pick==null?t('time'):t('wrong'))+' <b>'+esc(q[key][q.c])+'</b>'}<div class="small">💡 ${esc(LANG==='es'?q.ne:q.n)}</div></div><button class="b" id="nx">${i+1<Q.length?t('next'):t('fin')}</button>`;
+  $('#nx').onclick=()=>{P.cur++;if(P.cur>=Q.length){P.done=1;results()}else show()}};
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>end(+b.dataset.k));
+ timer=setInterval(()=>{left=SEC-Math.floor((Date.now()-t0)/1000);$('#tm').textContent=Math.max(0,left);$('#tm').className=left<=5?'low':'';if(!locked&&SEC-left>=12&&!document.querySelector('#cue2'))$('#cue').insertAdjacentHTML('afterend','<div id="cue2" class="msg" style="background:#fdf3de;margin:0 0 8px"><b>🔎 '+(LANG==='es'?'Pista 2':'Cue 2')+':</b> '+esc(LANG==='es'?q.h2e:q.h2)+'</div>');if(left<=0)end(null)},250)}
+function results(){clearInterval(timer);const sec=Math.round(P.ms/1000);
+ const code='SNG1:'+btoa(unescape(encodeURIComponent(JSON.stringify({n:P.name,s:P.score,c:P.right,of:Q.length,e:sec}))));
+ const link=location.href.replace(/[#?].*$/,'').replace(/[^\/]*$/,'')+'canciones-host.html#r='+code.slice(5);
+ const txt=(LANG==='es'?'Canciones de Navidad: ':'Latin Christmas Songs: ')+P.name+' – '+P.score+' pts\n'+link;
+ app.innerHTML=`<div class="card"><h2>🏁🎶 ${esc(P.name)} 🎄</h2><p style="font-size:44px;margin:4px 0"><b>${P.score}</b> ${t('pts')}</p><p>${P.right}/${Q.length} ${t('correct')} · ${Math.floor(sec/60)}m ${String(sec%60).padStart(2,'0')}s</p>
+ <button class="b" id="snd">${t('send')}</button><button class="b" id="cp" style="background:#fff;color:var(--red);border:2px solid var(--red)">${t('copy')}</button><div id="cm"></div><button class="b" id="ag" style="background:var(--green)">${t('again')}</button></div>`;
+ $('#snd').onclick=()=>{navigator.share?navigator.share({text:txt}).catch(()=>{}):cp()};
+ const cp=()=>{try{navigator.clipboard.writeText(txt).then(()=>$('#cm').innerHTML='<div class="msg" style="background:#e1f2d2">'+t('copied')+'</div>')}catch(e){$('#cm').innerHTML='<div class="msg">'+esc(txt)+'</div>'}};
+ $('#cp').onclick=cp;$('#ag').onclick=home}
+setLang();home();
+</script></body></html>

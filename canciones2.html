@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Canciones de Navidad 2: completa la letra / Latin Christmas Songs 2: Finish the Lyric</title>
+<style>
+:root{--bg:#dcd9c4;--ink:#3b1a12;--red:#c0392f;--dred:#5e2016;--green:#2e7d2e;--lg:#8dc25a;--card:#fbfaf2;--line:#c6c3aa}
+*{box-sizing:border-box}
+body{margin:0;font:18px/1.45 system-ui,sans-serif;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Ctext x='10' y='35' font-size='22' opacity='.16'%3E❄%3C/text%3E%3Ctext x='70' y='90' font-size='22' opacity='.16'%3E🎄%3C/text%3E%3C/svg%3E");color:var(--ink)}
+header{background:var(--green);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:6px solid transparent;border-image:repeating-linear-gradient(45deg,#c0392f 0 10px,#fff 10px 20px) 6;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0}
+#lang{background:#fff;color:var(--red);border:0;border-radius:10px;padding:8px 12px;font:600 15px system-ui}
+main{max-width:560px;margin:0 auto;padding:14px}
+main::before{content:"❄️ 🎄 ⭐ 🎁 🔔 🦌 ⭐ 🎄 ❄️";display:block;text-align:center;letter-spacing:5px;font-size:17px;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--red);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 8px;font-size:22px}
+button.b,.opt{display:block;width:100%;font:600 18px system-ui;padding:14px;border:0;border-radius:12px;background:var(--red);color:#fff;margin-top:10px;text-align:left}
+button.b{text-align:center}
+.opt{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.opt.ok{background:#e1f2d2;border-color:var(--green)}.opt.no{background:#fbe0db;border-color:var(--red)}
+input{width:100%;font:18px system-ui;padding:12px;border:2px solid var(--line);border-radius:10px}
+.bar{height:12px;background:var(--line);border-radius:7px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--green)}
+.tag{display:inline-block;border-radius:8px;padding:2px 9px;font-size:13px;font-weight:700;color:#fff;background:var(--green)}.tag.g{background:var(--red)}
+.small{font-size:14px;color:#6b4a40}.msg{padding:10px 12px;border-radius:10px;margin-top:10px;font-size:16px}
+#tm{font:700 26px ui-monospace,monospace;float:right}#tm.low{color:var(--red)}
+</style></head><body>
+<header><h1>🎄 Completa la Letra 🎤</h1><button id="lang"></button></header>
+<main id="app"></main>
+<script>
+const SEC=30; // seconds per question
+const Q=[
+{f:"🇵🇷",q:"Finish the line: 'Feliz Navidad, próspero año y ___'",qe:"Completa la letra: 'Feliz Navidad, próspero año y ___'",o:["felicidad", "alegría", "salud", "paz"],oe:["felicidad", "alegría", "salud", "paz"],c:0,h1:"🎸🇵🇷 José Feliciano, 1970",h1e:"🎸🇵🇷 José Feliciano, 1970",h2:"Happiness.",h2e:"Es lo que todos se desean.",n:"The line wishes a prosperous year and happiness.",ne:"La canción desea un año próspero y felicidad."},
+{f:"🇻🇪",q:"Finish the line: 'Con mi burrito sabanero voy camino de ___'",qe:"Completa la letra: 'Con mi burrito sabanero voy camino de ___'",o:["Belén", "Nazaret", "Jerusalén", "la sabana"],oe:["Belén", "Nazaret", "Jerusalén", "la sabana"],c:0,h1:"🫏🌾 A shepherd rides his donkey",h1e:"🫏🌾 Un pastor monta su burrito",h2:"Where Jesus was born.",h2e:"Donde nació Jesús.",n:"A Venezuelan favorite across Latin America.",ne:"Un favorito venezolano en toda Latinoamérica."},
+{f:"🌎",q:"Finish the line: 'Noche de paz, noche de ___'",qe:"Completa la letra: 'Noche de paz, noche de ___'",o:["amor", "luz", "fe", "estrellas"],oe:["amor", "luz", "fe", "estrellas"],c:0,h1:"⭐🌙 Calm and ...",h1e:"⭐🌙 Calma y ...",h2:"The rhyme starts with 'a'.",h2e:"La rima empieza con 'a'.",n:"Spanish version of Silent Night.",ne:"Versión en español de Silent Night."},
+{f:"🌎",q:"Finish the line: 'Campana sobre campana... asómate a la ventana, verás al Niño en la ___'",qe:"Completa la letra: 'Campana sobre campana... asómate a la ventana, verás al Niño en la ___'",o:["cuna", "cama", "casa", "cueva"],oe:["cuna", "cama", "casa", "cueva"],c:0,h1:"🔔🪟👶 Look out the window",h1e:"🔔🪟👶 Asómate a la ventana",h2:"Where a baby sleeps.",h2e:"Donde duerme un bebé.",n:"A traditional carol sung across Latin America.",ne:"Un villancico tradicional cantado en toda Latinoamérica."},
+{f:"🌎",q:"Finish the line: 'A la nanita nana, nanita ella... mi niño tiene ___'",qe:"Completa la letra: 'A la nanita nana, nanita ella... mi niño tiene ___'",o:["sueño", "hambre", "frío", "miedo"],oe:["sueño", "hambre", "frío", "miedo"],c:0,h1:"😴👶 Sleep time",h1e:"😴👶 Hora de dormir",h2:"It rhymes with 'pequeño'.",h2e:"Es lo que tiene un bebé a la hora de dormir.",n:"A gentle lullaby sung by Latin families at Christmas.",ne:"Un arrullo suave que cantan las familias latinas en Navidad."},
+{f:"🌎",q:"Finish the line: 'Dime, Niño, de quién eres, todo vestidito de ___'",qe:"Completa la letra: 'Dime, Niño, de quién eres, todo vestidito de ___'",o:["blanco", "rojo", "azul", "verde"],oe:["blanco", "rojo", "azul", "verde"],c:0,h1:"👶👗 The color of purity and peace",h1e:"👶👗 El color de la pureza y la paz",h2:"Same color as a dove.",h2e:"El mismo color de una paloma.",n:"A traditional carol that is a favorite in Latin America.",ne:"Un villancico tradicional que es favorito en Latinoamérica."},
+{f:"🌎",q:"Finish the line: 'Ven a mi casa esta Navidad, yo quiero que tú me vengas a ___'",qe:"Completa la letra: 'Ven a mi casa esta Navidad, yo quiero que tú me vengas a ___'",o:["ver", "hablar", "llamar", "buscar"],oe:["ver", "hablar", "llamar", "buscar"],c:0,h1:"🏠🎄 An invitation",h1e:"🏠🎄 Una invitación",h2:"A short verb of 3 letters.",h2e:"Un verbo corto de 3 letras.",n:"A modern favorite heard in homes across Latin America.",ne:"Un favorito moderno que se oye en hogares de toda Latinoamérica."},
+{f:"🌎",q:"'Blanca Navidad' is the Spanish version of which famous English song?",qe:"'Blanca Navidad' es la versión en español de cuál famosa canción en inglés?",o:["White Christmas", "Silent Night", "Last Christmas", "Winter Wonderland"],oe:["White Christmas", "Silent Night", "Last Christmas", "Winter Wonderland"],c:0,h1:"❄️🎄 Dreaming of snow",h1e:"❄️🎄 Soñando con nieve",h2:"Bing Crosby made it famous.",h2e:"Bing Crosby la hizo famosa.",n:"Written by Irving Berlin in 1942.",ne:"Escrita por Irving Berlin en 1942."},
+{f:"🌎",q:"'Venid, fieles todos, a Belén marchemos' is the Spanish version of which carol?",qe:"'Venid, fieles todos, a Belén marchemos' es la versión en español de cuál villancico?",o:["O Come, All Ye Faithful", "Joy to the World", "Hark! The Herald Angels Sing", "Jingle Bells"],oe:["Oh, vengan fieles", "Alegría para el mundo", "Escuchen, los ángeles cantan", "Jingle Bells"],c:0,h1:"⛪🎶 A call to all believers",h1e:"⛪🎶 Un llamado a todos los fieles",h2:"In Latin it begins 'Adeste fideles'.",h2e:"En latín empieza 'Adeste fideles'.",n:"A classic sung at Misa de Gallo.",ne:"Un clásico de la Misa de Gallo."},
+{f:"🌎",q:"Which carol chirps 'Ríu, ríu, chíu, la guarda ribera'?",qe:"¿Qué villancico dice 'Ríu, ríu, chíu, la guarda ribera'?",o:["Ríu ríu chíu", "Rin rin", "Alegría alegría", "Mi burrito sabanero"],oe:["Ríu ríu chíu", "Rin rin", "Alegría alegría", "Mi burrito sabanero"],c:0,h1:"🐦🌊 Birdsong by the river",h1e:"🐦🌊 Canto de pájaro junto al río",h2:"It is a very old tune, from the 1500s.",h2e:"Es una melodía muy antigua, del siglo XVI.",n:"A Spanish Renaissance carol, still sung in Latin America.",ne:"Un villancico del Renacimiento español que aún se canta en Latinoamérica."}
+];
+const TX={en:{title:'Latin Christmas Songs 2: Finish the Lyric',intro:'10 questions: finish the lyric or name the song. Each has cues. 30 seconds each. Faster = more points!',name:'Your name',start:'🎅 Start',next:'Next ➜',fin:'See my score',bib:'Bible',goofy:'Goofy',q:'Question',right:'✅ Correct!',wrong:'❌ Not quite. Answer:',time:"⏰ Time's up! Answer:",pts:'pts',score:'Your score',send:'📤 Send to host',copy:'Copy result',copied:'Copied.',again:'Play again',correct:'correct',lang:'Español'},
+es:{title:'Canciones de Navidad 2: completa la letra',intro:'10 preguntas: completa la letra o nombra la canción. Cada una trae pistas. 30 segundos cada una. ¡Más rápido = más puntos!',name:'Tu nombre',start:'🎅 Empezar',next:'Siguiente ➜',fin:'Ver mi puntaje',bib:'Biblia',goofy:'Chistosa',q:'Pregunta',right:'✅ ¡Correcto!',wrong:'❌ Casi. Respuesta:',time:'⏰ ¡Se acabó el tiempo! Respuesta:',pts:'pts',score:'Tu puntaje',send:'📤 Enviar al anfitrión',copy:'Copiar resultado',copied:'Copiado.',again:'Jugar otra vez',correct:'correctas',lang:'English'}};
+let LANG=localStorage.getItem('sgl1_lang')||((navigator.language||'').startsWith('es')?'es':'en');
+const t=k=>TX[LANG][k],$=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let P=null,timer=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function setLang(){$('#lang').textContent=t('lang');document.documentElement.lang=LANG}
+$('#lang').onclick=()=>{LANG=LANG==='en'?'es':'en';localStorage.setItem('sgl1_lang',LANG);setLang();P&&P.cur!=null&&!P.done?show():P&&P.done?results():home()};
+function home(){clearInterval(timer);P=null;app.innerHTML=`<div class="card"><h2>${t('title')}</h2><p>${t('intro')}</p><input id="nm" maxlength="24" placeholder="${t('name')}"><button class="b" id="go">${t('start')}</button></div>`;
+ $('#go').onclick=()=>{P={name:$('#nm').value.trim()||'Player',cur:0,score:0,right:0,ms:0,ans:[],ord:Q.map(()=>shuffle([0,1,2,3]))};show()}}
+function show(){clearInterval(timer);const i=P.cur,q=Q[i],ord=P.ord[i];let left=SEC,locked=false;
+ const key=LANG==='es'?'oe':'o';
+ app.innerHTML=`<div class="card"><span id="tm">${SEC}</span><span class="tag">${q.f}</span> <span class="small">${t('q')} ${i+1}/${Q.length} · ${P.score} ${t('pts')}</span>
+ <div class="bar"><i style="width:${i/Q.length*100}%"></i></div><h2>${esc(LANG==='es'?q.qe:q.q)}</h2><div id="cue" class="msg" style="background:#fdf3de;margin:0 0 6px"><b>🔎 ${LANG==='es'?'Pista':'Cue'}:</b> ${esc(LANG==='es'?q.h1e:q.h1)}</div>
+ ${ord.map(k=>`<button class="opt" data-k="${k}">${esc(q[key][k])}</button>`).join('')}<div id="fb"></div></div>`;
+ const t0=Date.now();
+ const end=(pick)=>{if(locked)return;locked=true;clearInterval(timer);const used=Date.now()-t0;P.ms+=Math.min(used,SEC*1000);
+  const ok=pick===q.c;let gain=0;if(ok){gain=100+Math.round(50*Math.max(0,SEC-used/1000)/SEC);P.score+=gain;P.right++}
+  P.ans.push(ok?1:0);
+  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const k=+b.dataset.k;if(k===q.c)b.classList.add('ok');else if(k===pick)b.classList.add('no')});
+  $('#fb').innerHTML=`<div class="msg ${ok?'':'info'}" style="background:${ok?'#e1f2d2':'#fdf3de'}">${ok?t('right')+' +'+gain:(pick==null?t('time'):t('wrong'))+' <b>'+esc(q[key][q.c])+'</b>'}<div class="small">💡 ${esc(LANG==='es'?q.ne:q.n)}</div></div><button class="b" id="nx">${i+1<Q.length?t('next'):t('fin')}</button>`;
+  $('#nx').onclick=()=>{P.cur++;if(P.cur>=Q.length){P.done=1;results()}else show()}};
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>end(+b.dataset.k));
+ timer=setInterval(()=>{left=SEC-Math.floor((Date.now()-t0)/1000);$('#tm').textContent=Math.max(0,left);$('#tm').className=left<=5?'low':'';if(!locked&&SEC-left>=12&&!document.querySelector('#cue2'))$('#cue').insertAdjacentHTML('afterend','<div id="cue2" class="msg" style="background:#fdf3de;margin:0 0 8px"><b>🔎 '+(LANG==='es'?'Pista 2':'Cue 2')+':</b> '+esc(LANG==='es'?q.h2e:q.h2)+'</div>');if(left<=0)end(null)},250)}
+function results(){clearInterval(timer);const sec=Math.round(P.ms/1000);
+ const code='SGL1:'+btoa(unescape(encodeURIComponent(JSON.stringify({n:P.name,s:P.score,c:P.right,of:Q.length,e:sec}))));
+ const link=location.href.replace(/[#?].*$/,'').replace(/[^\/]*$/,'')+'canciones2-host.html#r='+code.slice(5);
+ const txt=(LANG==='es'?'Canciones de Navidad 2: completa la letra: ':'Latin Christmas Songs 2: Finish the Lyric: ')+P.name+' – '+P.score+' pts\n'+link;
+ app.innerHTML=`<div class="card"><h2>🏁🎤 ${esc(P.name)} 🎄</h2><p style="font-size:44px;margin:4px 0"><b>${P.score}</b> ${t('pts')}</p><p>${P.right}/${Q.length} ${t('correct')} · ${Math.floor(sec/60)}m ${String(sec%60).padStart(2,'0')}s</p>
+ <button class="b" id="snd">${t('send')}</button><button class="b" id="cp" style="background:#fff;color:var(--red);border:2px solid var(--red)">${t('copy')}</button><div id="cm"></div><button class="b" id="ag" style="background:var(--green)">${t('again')}</button></div>`;
+ $('#snd').onclick=()=>{navigator.share?navigator.share({text:txt}).catch(()=>{}):cp()};
+ const cp=()=>{try{navigator.clipboard.writeText(txt).then(()=>$('#cm').innerHTML='<div class="msg" style="background:#e1f2d2">'+t('copied')+'</div>')}catch(e){$('#cm').innerHTML='<div class="msg">'+esc(txt)+'</div>'}};
+ $('#cp').onclick=cp;$('#ag').onclick=home}
+setLang();home();
+</script></body></html>

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Latin Christmas Songs 2: Finish the Lyric Host</title>
+<style>:root{--bg:#dcd9c4;--ink:#3b1a12;--red:#c0392f;--green:#2e7d2e;--card:#fbfaf2;--line:#c6c3aa}*{box-sizing:border-box}body{margin:0;font:17px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--ink)}header{background:var(--green);color:#fff;padding:12px 16px}header h1{margin:0;font-size:18px}main{max-width:700px;margin:0 auto;padding:14px}.card{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--red);border-radius:12px;padding:14px;margin-bottom:14px}textarea{width:100%;min-height:90px;font:12px ui-monospace,monospace;padding:8px;border:2px solid var(--line);border-radius:8px}button{font:600 16px system-ui;padding:11px 16px;border:0;border-radius:10px;background:var(--red);color:#fff;margin:6px 6px 0 0}table{width:100%;border-collapse:collapse}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}.num{text-align:right}.win{background:#fff3d6;border:2px solid #e5b94a;border-radius:12px;padding:14px;text-align:center;font-size:24px;font-weight:700;margin-bottom:14px}</style></head><body>
+<header><h1>🎄 Latin Christmas Songs 2: Finish the Lyric — Host Leaderboard</h1></header><main><div id="out"></div>
+<div class="card"><b>Add results</b> <span style="font-size:13px">Tap a player's link (in Chrome) and it is added automatically. Or paste SGL1 codes here.</span><textarea id="in"></textarea><button id="go">Update</button><button id="clr" style="background:#fff;color:var(--red);border:2px solid var(--red)">Clear all</button></div></main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+try{$('#in').value=localStorage.getItem('sgl1_host')||''}catch(e){}
+if(location.hash.startsWith('#r=')){const c='SGL1:'+location.hash.slice(3);if(!$('#in').value.includes(c))$('#in').value=($('#in').value.trim()+'\n'+c).trim();history.replaceState(null,'',location.pathname)}
+function build(){const v=$('#in').value;try{localStorage.setItem('sgl1_host',v)}catch(e){}
+ const m=new Map();(v.match(/SGL1:[A-Za-z0-9+\/=]+/g)||[]).forEach(c=>{try{const r=JSON.parse(decodeURIComponent(escape(atob(c.slice(5)))));const k=r.n.toLowerCase();if(!m.has(k)||m.get(k).s<r.s)m.set(k,r)}catch(e){}});
+ const T=[...m.values()].sort((a,b)=>b.s-a.s||a.e-b.e);
+ $('#out').innerHTML=(T.length?`<div class="win">🏆 ${esc(T[0].n)} — ${T[0].s} pts</div>`:'')+`<div class="card"><table><tr><th>#</th><th>Player</th><th class="num">Correct</th><th class="num">Time</th><th class="num">Score</th></tr>${T.map((r,i)=>`<tr><td>${['🥇','🥈','🥉'][i]||i+1}</td><td><b>${esc(r.n)}</b></td><td class="num">${r.c}/${r.of}</td><td class="num">${Math.floor(r.e/60)}m ${String(r.e%60).padStart(2,'0')}s</td><td class="num"><b>${r.s}</b></td></tr>`).join('')}</table>${T.length?'':'<p>No results yet.</p>'}</div>`}
+$('#go').onclick=build;$('#clr').onclick=()=>{if(confirm('Clear all results?')){$('#in').value='';build()}};build();
+</script></body></html>
