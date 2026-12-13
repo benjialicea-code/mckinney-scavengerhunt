@@ -43,11 +43,11 @@ img.thumb{width:100%;border-radius:10px;margin-top:10px}
 <script>
 /* ===================== HOST CONFIG — EDIT THIS ===================== */
 const DEFAULT_CONFIG = {
-  version: 10,
+  version: 11,
   hintCosts: [10,25,50],
-  showAnswers: true,      // TRUE = shows the answer under each question (testing only). Set false for the real event.
-  showFinish: true,       // FALSE = hides the Finish & submit button (planned for the real event).
-  testMode: true,         // TRUE = shows a Start over button for testing. Set to false for the real event.
+  showAnswers: false,      // TRUE = shows the answer under each question (testing only). Set false for the real event.
+  showFinish: false,       // FALSE = hides the Finish & submit button (planned for the real event).
+  testMode: false,        // TRUE = shows a Start over button for testing. Set to false for the real event.
   title: "Downtown McKinney Christmas Hunt", title_es: "Búsqueda de Navidad en el Centro de McKinney",
   minutes: 40,            // time limit
   radiusMeters: 30,       // how close players must be to check in (~100 ft; stops are ~200 ft apart)
@@ -154,11 +154,11 @@ function home(){CUR=home;
    <input type="text" id="team" placeholder="${t('team')}" maxlength="30"><p class="small" style="margin-bottom:4px">${t('tnote')}</p><input type="text" id="tn" inputmode="numeric" placeholder="e.g. 3" maxlength="2">
    ${DEFAULT_CONFIG.testMode?'<label class="small" style="display:block;margin-top:10px"><input type="checkbox" id="prac"> '+t('prac')+'</label>':''}
    <button id="go">${t('start')}</button></div>
-   <p class="small" style="text-align:center"><a href="report.html">Host report / informe</a> · <a href="#" id="setup">${t('host')}</a></p>`;
+   <p class="small" style="text-align:center">${DEFAULT_CONFIG.testMode?'<a href="report.html">Host report / informe</a> · <a href="#" id="setup">'+t('host')+'</a>':''}</p>`;
   $('#go').onclick=()=>{
     const n=parseInt($('#tn').value)||(1+Math.floor(Math.random()*CFG.stops.length));S={cfgv:DEFAULT_CONFIG.version,team:$('#team').value.trim()||'Team',num:n,route:routeFor(n),lastTs:Date.now(),splits:{},practice:!!($('#prac')&&$('#prac').checked),start:Date.now(),done:{},thumbs:{}};save();tick();list();
   };
-  $('#setup').onclick=e=>{e.preventDefault();setup()};
+  if($('#setup'))$('#setup').onclick=e=>{e.preventDefault();setup()};
 }
 
 function list(){CUR=list;
@@ -254,11 +254,15 @@ function results(){CUR=results;
     <p>${d} ${t('of')} ${CFG.stops.length} ${t('stops')} · ${m}m ${sec}s${S.bonus?` · +${S.bonus} ${t('bonus')}`:''}</p>
     <p class="small">${LANG==='es'?'Trivia':'Trivia'} ✓ ${dn.filter(x=>x.parts.includes('trivia')).length} · ${LANG==='es'?'Fotos':'Photos'} ${dn.filter(x=>x.parts.includes('photo')).length} · GPS ${dn.filter(x=>x.parts.includes('gps')).length} · ${LANG==='es'?'Manual':'Manual'} ${dn.filter(x=>x.parts.includes('manual')).length} · ${LANG==='es'?'Errores':'Wrong'} ${S.wrong||0} · ${t('hints')} ${Object.values(S.hl||{}).reduce((a,b)=>a+b,0)} (-${S.hintPts||0}) · ${LANG==='es'?'Ruta':'Route'} ${S.num}</p>
     <p class="small">${t('show')}</p>
-    <p class="small" style="word-break:break-all;user-select:all">${code}</p><button id="cp">${t('copy')}</button><div id="cm"></div></div>
+    <p class="small" style="word-break:break-all;user-select:all">${code}</p><button id="snd">📤 ${LANG==='es'?'Enviar al anfitrión':'Send to host'}</button><button class="sec" id="cp">${t('copy')}</button><div id="cm"></div></div>
     <div class="card"><b>⏱ ${LANG==='es'?'Tiempo por parada':'Time per stop'}</b><table style="width:100%;font-size:13px;margin-top:6px">${S.route.map((si,pos)=>S.done[pos]?`<tr><td>${pos+1}. ${esc(tr(CFG.stops[si],'name'))}</td><td style="text-align:right;white-space:nowrap">${fmtMs((S.splits||{})[pos])}</td></tr>`:'').join('')}</table></div>
     ${Object.entries(S.thumbs||{}).map(([i,u])=>`<div class="card"><b>${esc(tr(stopAt(i),'name'))}</b><img class="thumb" src="${u}"></div>`).join('')}`;
   if(DEFAULT_CONFIG.testMode){app.insertAdjacentHTML('beforeend',`<button class="sec" id="rs">${t('again')} (TEST)</button>`);$('#rs').onclick=()=>{S=null;store.set('mck_state',null);home()}}
   let taps=0;document.querySelector('#app h2').onclick=()=>{if(++taps>=7)setup()};
+  const link=location.href.replace(/[#?].*$/,'').replace(/[^\/]*$/,'')+'report.html#r='+code.slice(5);
+  $('#snd').onclick=()=>{const txt=(LANG==='es'?'Resultados de ':'Results from ')+S.team+': '+score+' pts\n'+link;
+    if(navigator.share){navigator.share({title:CFG.title,text:txt}).catch(()=>{})}
+    else{try{navigator.clipboard.writeText(txt).then(()=>$('#cm').innerHTML='<div class="msg ok">'+t('copied')+'</div>')}catch(e){$('#cm').innerHTML='<div class="msg info">'+esc(txt)+'</div>'}}};
   $('#cp').onclick=()=>{try{navigator.clipboard.writeText(summary+'\n\n'+code).then(()=>$('#cm').innerHTML='<div class="msg ok">'+t('copied')+'</div>',()=>$('#cm').innerHTML='<div class="msg info">'+esc(summary).replace(/\n/g,'<br>')+'</div>')}catch(e){$('#cm').innerHTML='<div class="msg info">'+esc(summary).replace(/\n/g,'<br>')+'</div>'}};
 }
 

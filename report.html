@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hunt Report – Host</title>
+<title>Hunt Moderator Panel</title>
 <style>
-:root{--bg:#cfd6cb;--ink:#2e3a2f;--t:#d4693f;--card:#f7f5ee;--line:#bcc5b8}
+:root{--bg:#dcd9c4;--ink:#3b1a12;--t:#c0392f;--card:#fbfaf2;--line:#c6c3aa}
 *{box-sizing:border-box}body{margin:0;font:16px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--t);color:#fff;padding:12px 16px}header h1{margin:0;font-size:18px}
+header{background:#2e7d2e;color:#fff;padding:12px 16px}header h1{margin:0;font-size:18px}
 main{max-width:900px;margin:0 auto;padding:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
 textarea{width:100%;min-height:130px;font:12px ui-monospace,monospace;padding:8px;border:2px solid var(--line);border-radius:8px}
@@ -16,9 +16,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;b
 .err{color:#9a2a18}
 @media print{header,textarea,button,.noprint{display:none}body{background:#fff}}
 </style></head><body>
-<header><h1>🎄 Christmas Hunt — Host Report</h1></header>
+<header><h1>🎄 Christmas Hunt — Moderator Panel</h1></header>
 <main>
-<div class="card noprint"><b>1. Paste each team's result code</b> <span class="small">(teams tap "Copy results" on their final screen and send/show you the text; one code per line, lines starting with MCK1: are read, the rest is ignored)</span>
+<div class="card noprint"><b>Results inbox</b> <span class="small">Teams tap “Send to host” on their final screen. When you tap their link (open it in Chrome) the result is added here automatically. You can also paste codes below, one per line.</span>
 <textarea id="in" placeholder="MCK1:eyJ0Ijoi..."></textarea>
 <button id="go">Build leaderboard</button><button class="sec" id="clr">Clear</button><div id="msg" class="small"></div></div>
 <div id="out"></div>
@@ -64,5 +64,8 @@ function build(){
  $('#msg').innerHTML=(T.length?T.length+' team(s) loaded. ':'')+(PR.length?'<span class="small">Ignored '+PR.length+' practice result(s). </span>':'')+(bad.length?'<span class="err">Could not read: '+bad.map(esc).join(', ')+'</span>':'');
 }
 $('#go').onclick=build;$('#clr').onclick=()=>{$('#in').value='';try{localStorage.removeItem('mck_report')}catch(e){};build()};
-try{$('#in').value=localStorage.getItem('mck_report')||''}catch(e){} if($('#in').value)build();
+try{$('#in').value=localStorage.getItem('mck_report')||''}catch(e){}
+// results sent by teams arrive as links: report.html#r=<code>. Opening one adds it automatically.
+if(location.hash.startsWith('#r=')){const c='MCK1:'+location.hash.slice(3);if(!$('#in').value.includes(c))$('#in').value=($('#in').value.trim()+'\n'+c).trim();history.replaceState(null,'',location.pathname)}
+if($('#in').value)build();
 </script></body></html>
